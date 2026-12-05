@@ -1,0 +1,67 @@
+rules_version = '2';
+
+// St Peter's Science Hub – who can see and change what.
+// The school Google domain is shared with students, so a school account is not enough:
+// only people with a document in /staff (or /admins) named by their email can use the hub.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+    function email() { return request.auth.token.email.lower(); }
+    function isAdmin() {
+      return signedIn() && exists(/databases/$(database)/documents/admins/$(email()));
+    }
+    function isStaff() {
+      return signedIn() && (exists(/databases/$(database)/documents/staff/$(email())) || isAdmin());
+    }
+    function isPostList(list) {
+      return list in ['notices', 'events', 'opportunities', 'pld', 'unitFeedback', 'enrichment', 'practicals'];
+    }
+
+    // Posts: staff read and add (as themselves); authors and admins remove. Posts are never edited.
+    match /{list}/{id} {
+      allow read: if isPostList(list) && isStaff();
+      allow create: if isPostList(list) && isStaff()
+        && request.resource.data.authorId == email()
+        && request.resource.data.keys().size() <= 25;
+      allow delete: if isPostList(list) && isStaff()
+        && (resource.data.authorId == email() || isAdmin());
+    }
+
+    // Enrichment photos, stored as small JPEGs inside documents (no paid Storage needed).
+    match /photos/{id} {
+      allow read: if isStaff();
+      allow create: if isStaff()
+        && request.resource.data.authorId == email()
+        && request.resource.data.data is string
+        && request.resource.data.data.size() < 1000000;
+      allow delete: if isStaff() && (resource.data.authorId == email() || isAdmin());
+    }
+
+    // Calendar events (school calendars, Staff calendar, Science meetings): staff read, admins load them.
+    match /calendar/{month} {
+      allow read: if isStaff();
+      allow write: if isAdmin();
+    }
+
+    // Hub links: staff read, admins change.
+    match /settings/{doc} {
+      allow read: if isStaff();
+      allow write: if isAdmin();
+    }
+
+    // Staff list: admins manage it; anyone signed in may check only their own entry.
+    match /staff/{who} {
+      allow read: if isAdmin() || (signedIn() && who == email());
+      allow write: if isAdmin() && who == who.lower();
+    }
+
+    // Admin list: set up in the Firebase console only.
+    match /admins/{who} {
+      allow read: if signedIn() && (who == email() || isAdmin());
+      allow write: if false;
+    }
+  }
+}

@@ -1,0 +1,1546 @@
+<!doctype html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>St Peter's Science Hub</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Hanken+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: scarlet masthead with search, then a periodic-table style grid of
+   destinations (category = colour, shortcut key = the "atomic number"),
+   noticeboard + this-week columns underneath. Sub-pages swap in below the masthead. */
+:root {
+  --scarlet: #cf082b;      /* St Peter's scarlet */
+  --scarlet-ink: #a30622;
+  --stone: #ede8e3;        /* St Peter's stone */
+  --sky: #82adbf;          /* St Peter's blue-grey */
+  --bg: #f7f4f1;
+  --surface: #ffffff;
+  --fg: #221a1c;
+  --muted: #6b5f62;
+  --line: #ddd5cf;
+  --chip: #ede8e3;
+  --on-scarlet: #ffffff;
+  --tile-subject: #fbe9ec;
+  --tile-subject-edge: #cf082b;
+  --tile-staff: #e5eff3;
+  --tile-staff-edge: #4f8399;
+  --tile-school: #ede8e3;
+  --tile-school-edge: #7d6d63;
+  --urgent: #cf082b;
+  --ok: #2f7a4f;
+  --focus: #1d6f8f;
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-body: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  --radius: 10px;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--fg); font: 400 16px/1.55 var(--font-body); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: #cf082b; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; line-height: 1.15; }
+.wrap { max-width: 1180px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.label { font: 500 12px/1.2 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+button, input, select, textarea { font: inherit; color: inherit; }
+.btn { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: var(--surface); padding: 9px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 15px; text-decoration: none; }
+.btn:hover { border-color: var(--fg); }
+.btn.primary { background: var(--scarlet); border-color: var(--scarlet); color: var(--on-scarlet); }
+.btn.primary:hover { background: #a30622; border-color: #a30622; }
+.btn.small { padding: 5px 10px; font-size: 13px; }
+.btn.ghost { background: transparent; border-color: transparent; color: var(--muted); }
+.btn.ghost:hover { color: var(--fg); border-color: var(--line); }
+
+/* Masthead */
+.mast { background: #cf082b; color: #fff; position: relative; z-index: 20; }
+.mast-bg { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.mast .wrap { padding-block: 22px 26px; display: grid; gap: 18px; }
+.mast-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 14px; text-decoration: none; color: #fff; }
+.shield { width: 44px; height: 52px; flex: none; }
+.brand-name { font-family: var(--font-display); font-size: 22px; font-weight: 700; line-height: 1.05; }
+.brand-sub { font: 500 12px/1.3 var(--font-mono); letter-spacing: .12em; text-transform: uppercase; opacity: .85; }
+.mast-meta { display: flex; align-items: center; gap: 12px; font: 500 13px var(--font-mono); opacity: .95; flex-wrap: wrap; }
+.mast-meta .btn { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.35); color: #fff; }
+.mast-meta .btn:hover { background: rgba(255,255,255,.22); border-color: #fff; }
+.mast-meta .btn[aria-pressed="true"] { background: #fff; color: #cf082b; }
+.mast-pattern { position: absolute; right: -40px; top: -30px; width: 360px; height: 360px; opacity: .10; pointer-events: none; }
+
+/* Search */
+.search { position: relative; max-width: 760px; }
+.search input { width: 100%; padding: 15px 18px 15px 50px; border-radius: 12px; border: 0; background: #fff; color: #221a1c; font-size: 17px; box-shadow: 0 6px 24px rgba(80,0,15,.25); }
+.search input::placeholder { color: #8a7d80; }
+.search .s-icon { position: absolute; left: 17px; top: 50%; transform: translateY(-50%); width: 20px; height: 20px; color: #8a7d80; }
+.search kbd { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); font: 500 12px var(--font-mono); background: #ede8e3; color: #6b5f62; padding: 3px 7px; border-radius: 5px; }
+.results { position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 8px); background: var(--surface); color: var(--fg); border-radius: 12px; border: 1px solid var(--line); box-shadow: 0 14px 40px rgba(0,0,0,.22); max-height: 60vh; overflow: auto; padding: 6px; }
+.result { display: grid; grid-template-columns: 38px 1fr auto; gap: 12px; align-items: center; padding: 10px; border-radius: 8px; cursor: pointer; text-decoration: none; }
+.result[aria-selected="true"], .result:hover { background: var(--chip); }
+.result .sym { width: 38px; height: 38px; border-radius: 6px; display: grid; place-items: center; font: 700 15px var(--font-display); border: 1.5px solid var(--edge); background: var(--fill); color: var(--edge); }
+.result .r-title { font-weight: 600; }
+.result .r-sub { font-size: 13px; color: var(--muted); }
+.result .r-kind { font: 500 11px var(--font-mono); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.result mark { background: #fbe0a8; color: inherit; border-radius: 2px; }
+.no-results { padding: 16px; color: var(--muted); }
+
+/* Element tiles */
+main { padding-block: 28px 64px; }
+.section-head { display: flex; align-items: end; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.section-head h2 { font-size: 26px; }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 12px; height: 12px; border-radius: 3px; border: 2px solid; display: inline-block; }
+.table { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 1100px) { .table { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 800px) { .table { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .table { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.el { position: relative; display: grid; grid-template-rows: auto 1fr auto; min-height: 168px; padding: 12px 14px 14px; border-radius: var(--radius); border: 2px solid var(--edge); background: var(--fill); text-decoration: none; color: var(--fg); cursor: pointer; text-align: left; transition: transform .15s ease, box-shadow .15s ease; }
+.el:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(60,10,20,.14); }
+.subject { --fill: var(--tile-subject); --edge: var(--tile-subject-edge); }
+.staff { --fill: var(--tile-staff); --edge: var(--tile-staff-edge); }
+.school { --fill: var(--tile-school); --edge: var(--tile-school-edge); }
+.el-top { display: flex; justify-content: space-between; align-items: start; font: 500 13px var(--font-mono); color: var(--muted); }
+.el-sym { font: 700 46px/1 var(--font-display); color: var(--edge); margin-top: 6px; letter-spacing: -.01em; }
+.el-name { font-weight: 700; font-size: 16px; line-height: 1.25; }
+.el-desc { font-size: 13px; color: var(--muted); line-height: 1.35; margin-top: 2px; }
+.ext { width: 14px; height: 14px; }
+.gate { max-width: 460px; margin: 8vh auto; text-align: center; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 36px 28px; }
+.gate-shield { width: 56px; height: 66px; }
+.gate h1 { font: 700 28px/1.2 var(--font-display); margin: 14px 0 8px; }
+.gate p { color: var(--muted); margin: 0 0 18px; }
+.gate .gate-err { color: var(--urgent); font-weight: 600; }
+body.is-gated .search, body.is-gated #today { display: none; }
+.auth-box { display: inline-flex; align-items: center; gap: 8px; }
+.auth-me { font-size: 13px; color: #fff; opacity: .9; }
+.staff-list { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 14px; padding: 0; list-style: none; }
+.staff-list li { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 999px; padding: 3px 4px 3px 12px; font-size: 13px; }
+.custom-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: var(--surface); border: 1px dashed var(--edge, var(--line)); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; font-size: 14px; }
+.custom-bar strong { margin-right: 4px; }
+.custom-bar .spacer { flex: 1; }
+.hidden-note { font-size: 13px; color: var(--muted); margin-top: 12px; }
+.hidden-note button { background: none; border: 0; padding: 0; color: inherit; text-decoration: underline; cursor: pointer; font: inherit; }
+.el-wrap { position: relative; display: grid; }
+.el-wrap.off .el { opacity: .38; filter: grayscale(.7); }
+.el-toggle { position: absolute; top: 8px; right: 8px; z-index: 2; display: inline-flex; align-items: center; gap: 6px; font: 600 12px var(--font-body); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px 4px 6px; cursor: pointer; color: var(--fg); }
+.el-toggle input { width: 16px; height: 16px; accent-color: var(--scarlet, #cf082b); margin: 0; }
+.customising .el { pointer-events: none; }
+.badge-unset { font: 500 11px var(--font-mono); background: var(--surface); border: 1px dashed var(--muted); color: var(--muted); padding: 1px 6px; border-radius: 4px; }
+
+/* Home lower columns */
+.cols { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 28px; margin-bottom: 40px; align-items: start; }
+@media (max-width: 900px) { .cols { grid-template-columns: minmax(0, 1fr); } }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 20px; min-width: 0; }
+.panel-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.panel-head h2 { font-size: 22px; }
+.filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+.chip { border: 1px solid var(--line); background: transparent; padding: 4px 11px; border-radius: 999px; font-size: 13px; font-weight: 600; cursor: pointer; color: var(--muted); }
+.chip[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+
+.notice { display: grid; grid-template-columns: 6px 1fr; gap: 14px; padding: 14px 0; border-top: 1px solid var(--line); }
+.notice:first-of-type { border-top: 0; }
+.notice .stripe { border-radius: 3px; background: var(--cat, var(--sky)); }
+.notice h3 { font-family: var(--font-body); font-size: 16px; font-weight: 700; }
+.notice p { margin: 4px 0 6px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.notice-meta { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; font-size: 13px; color: var(--muted); }
+.tag { font: 500 11px var(--font-mono); text-transform: uppercase; letter-spacing: .06em; padding: 2px 7px; border-radius: 4px; background: var(--chip); color: var(--fg); }
+.tag.urgent { background: var(--urgent); color: #fff; }
+.cat-urgent { --cat: var(--urgent); }
+.cat-general { --cat: var(--sky); }
+.cat-labs { --cat: #d39b2a; }
+.cat-events { --cat: #2f7a4f; }
+.cat-assessment { --cat: #6b4fa3; }
+
+.empty { text-align: center; padding: 28px 12px; color: var(--muted); border: 1.5px dashed var(--line); border-radius: 10px; }
+.empty strong { display: block; color: var(--fg); font-size: 16px; margin-bottom: 4px; }
+
+form.add { display: grid; gap: 10px; padding: 16px; border-radius: 10px; background: var(--chip); margin-bottom: 14px; }
+form.add .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+form.add label { display: grid; gap: 4px; font-size: 13px; font-weight: 600; }
+form.add input, form.add select, form.add textarea { width: 100%; padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+form.add textarea { min-height: 80px; resize: vertical; }
+.form-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+.form-error { color: var(--urgent); font-size: 14px; }
+
+.storage-note { font-size: 13px; color: var(--muted); background: var(--chip); padding: 8px 12px; border-radius: 8px; margin-bottom: 12px; }
+
+/* Week */
+.day-cycle { display: block; margin-top: 4px; font-size: 11px; color: var(--muted); }
+.ev.school-ev, .ev.sci-ev { border-left: 3px solid var(--cal, #3d7fa0); padding-left: 10px; margin-bottom: 6px; }
+.cal-tag { font: 500 11px var(--font-mono); color: var(--cal); }
+.cal-keys { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+.cal-key { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: transparent; color: var(--fg); border-radius: 999px; padding: 3px 10px; font: 500 12px var(--font-body); cursor: pointer; }
+.cal-key::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--cal); }
+.cal-key[aria-pressed="false"] { opacity: .45; text-decoration: line-through; }
+.cal-key[aria-pressed="false"]::before { background: transparent; border: 1.5px solid var(--cal); }
+.ongoing { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px 4px; margin-bottom: 8px; }
+.ongoing .label { margin-bottom: 6px; }
+.sync-note { font-size: 12px; color: var(--muted); margin-top: 10px; }
+.week-nav { display: inline-flex; align-items: center; gap: 6px; }
+.wk-step { width: 34px; height: 34px; border: 1px solid var(--line); border-radius: 9px; background: transparent; color: var(--fg); font-size: 20px; line-height: 1; cursor: pointer; }
+.wk-step:hover { border-color: var(--scarlet); color: var(--scarlet); }
+.wk-range { display: flex; justify-content: space-between; align-items: center; gap: 8px 14px; flex-wrap: wrap; margin: -6px 0 10px; }
+.wk-range b { color: var(--scarlet); }
+.wk-jump { display: inline-flex; align-items: center; gap: 12px; flex-wrap: wrap; font: 13px var(--font-body); }
+.wk-jump label { display: inline-flex; align-items: center; gap: 6px; }
+.wk-jump input { font: inherit; padding: 3px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--fg); }
+.linkish { background: none; border: 0; padding: 0; color: var(--scarlet); text-decoration: underline; cursor: pointer; font: inherit; text-align: left; }
+.wk-later { font-size: 13px; color: var(--muted); margin: -2px 0 10px; line-height: 1.6; }
+.week-tabs { display: inline-flex; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; }
+.week-tabs button { border: 0; background: transparent; padding: 7px 14px; font-weight: 600; cursor: pointer; color: var(--muted); font-size: 14px; }
+.week-tabs button[aria-selected="true"] { background: var(--scarlet); color: #fff; }
+.day { display: grid; grid-template-columns: 64px 1fr; gap: 14px; padding: 12px 0; border-top: 1px solid var(--line); }
+.day:first-child { border-top: 0; }
+.day-date { font-family: var(--font-mono); font-size: 12px; color: var(--muted); text-transform: uppercase; line-height: 1.3; }
+.day-date b { display: block; font: 700 26px/1 var(--font-display); color: var(--fg); text-transform: none; }
+.day.today .day-date b { color: var(--scarlet); }
+.ev { padding: 2px 0 8px; }
+.ev-title { font-weight: 600; overflow-wrap: anywhere; }
+.ev-meta { font-size: 13px; color: var(--muted); display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.day-empty { color: var(--muted); font-size: 14px; padding-top: 4px; }
+.range { font: 500 13px var(--font-mono); color: var(--muted); }
+
+/* Sub pages */
+.crumbs { display: flex; gap: 8px; align-items: center; font-size: 14px; color: var(--muted); margin-bottom: 18px; flex-wrap: wrap; }
+.crumbs a { color: var(--muted); }
+.page-hero { display: grid; grid-template-columns: auto 1fr; gap: 20px; align-items: center; margin-bottom: 28px; }
+.page-hero .big-sym { width: 104px; height: 104px; border-radius: 12px; border: 3px solid var(--edge); background: var(--fill); display: grid; grid-template-rows: auto 1fr auto; padding: 8px 10px; }
+.page-hero .big-sym .n { font: 500 12px var(--font-mono); color: var(--muted); }
+.page-hero .big-sym .s { font: 700 44px/1 var(--font-display); color: var(--edge); align-self: center; }
+.page-hero .big-sym .m { font: 500 10px var(--font-mono); color: var(--muted); text-transform: uppercase; }
+.page-hero h1 { font-size: clamp(30px, 5vw, 44px); }
+.page-hero p { margin: 6px 0 0; color: var(--muted); max-width: 62ch; }
+@media (max-width: 480px) { .page-hero { grid-template-columns: 1fr; } }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
+.card { display: grid; gap: 10px; align-content: start; padding: 18px; border: 1px solid var(--line); background: var(--surface); border-radius: 12px; text-decoration: none; color: var(--fg); transition: border-color .15s, transform .15s; min-width: 0; }
+a.card:hover { border-color: var(--scarlet); transform: translateY(-2px); }
+.card .ic { width: 42px; height: 42px; border-radius: 10px; display: grid; place-items: center; background: var(--chip); color: var(--scarlet); }
+.card .ic svg { width: 22px; height: 22px; }
+.card h3 { font-family: var(--font-body); font-size: 17px; font-weight: 700; }
+.card p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.4; }
+.card .go { font-size: 13px; font-weight: 600; color: var(--scarlet-ink); display: flex; align-items: center; gap: 6px; }
+.card.unset { border-style: dashed; cursor: default; }
+.card.unset .go { color: var(--muted); }
+.link-edit { display: grid; gap: 4px; font-size: 12px; font-weight: 600; color: var(--muted); }
+.link-edit input { padding: 7px 9px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); font-size: 13px; width: 100%; }
+
+.list { display: grid; gap: 0; }
+.item { display: grid; grid-template-columns: 1fr auto; gap: 12px; padding: 14px 0; border-top: 1px solid var(--line); align-items: start; }
+.item:first-child { border-top: 0; }
+.item h3 { font-family: var(--font-body); font-size: 16px; font-weight: 700; }
+.item h3 a { text-decoration-color: var(--line); text-underline-offset: 3px; }
+.item h3 a:hover { text-decoration-color: var(--scarlet); }
+.item p { margin: 3px 0 6px; color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
+.item .meta { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: 13px; color: var(--muted); }
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; }
+@media (max-width: 860px) { .two { grid-template-columns: minmax(0, 1fr); } }
+.closing { font: 500 12px var(--font-mono); color: var(--scarlet-ink); }
+.years { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; align-items: start; }
+@media (max-width: 1000px) { .years { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .years { grid-template-columns: minmax(0, 1fr); } }
+.year { background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--scarlet); border-radius: 12px; padding: 16px; display: grid; gap: 12px; align-content: start; min-width: 0; }
+.year-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.year-head h3 { font-size: 26px; }
+.year-head span { font: 500 12px var(--font-mono); color: var(--muted); }
+.ylinks { display: grid; gap: 2px; }
+.ylink { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 10px; margin: 0 -10px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 15px; }
+.ylink:hover { background: var(--chip); color: var(--scarlet-ink); }
+.ylink small { font: 500 11px var(--font-mono); color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+details.units summary { cursor: pointer; font-weight: 600; font-size: 14px; color: var(--muted); padding: 6px 0; list-style-position: inside; }
+details.units summary:hover { color: var(--fg); }
+details.units ol { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 1px; }
+details.units a { display: grid; grid-template-columns: 26px 1fr; gap: 6px; padding: 6px 8px; margin: 0 -8px; border-radius: 6px; text-decoration: none; font-size: 14px; line-height: 1.3; }
+details.units a:hover { background: var(--chip); }
+details.units a b { font: 500 12px var(--font-mono); color: var(--scarlet-ink); padding-top: 1px; }
+.year.course .year-head { display: grid; gap: 2px; }
+.year.course .year-head h3 { font-size: 20px; }
+.course-note { font-size: 13px; color: var(--muted); margin: -4px 0 0; }
+.fb-count { font: 500 11px var(--font-mono); color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 1px 7px; background: var(--surface); cursor: pointer; white-space: nowrap; }
+.fb-count:hover { color: var(--scarlet-ink); border-color: var(--scarlet); }
+details.units li { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6px; }
+.fb-bar { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; margin-bottom: 16px; }
+.fb-bar label { display: grid; gap: 4px; font-size: 13px; font-weight: 600; }
+.fb-bar select { padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); min-width: 0; max-width: 100%; }
+.fb-unit { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; display: grid; gap: 4px; }
+.fb-unit + .fb-unit { margin-top: 16px; }
+.fb-unit-head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: baseline; margin-bottom: 6px; }
+.fb-unit-head h3 { font-size: 20px; }
+.fb-unit-head .label b { color: var(--scarlet-ink); font-weight: 500; }
+.fb-part { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 8px; display: grid; gap: 10px; }
+.fb-part > h4 { margin: 0; font-size: 14px; font-weight: 700; display: flex; gap: 8px; align-items: center; }
+.fb-entry { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+@media (max-width: 640px) { .fb-entry { grid-template-columns: minmax(0, 1fr); } }
+.fb-box { border-radius: 10px; padding: 10px 12px; background: var(--chip); border-left: 4px solid var(--k); min-width: 0; }
+.fb-box.www { --k: var(--ok); }
+.fb-box.ebi { --k: #d39b2a; }
+.fb-box .label { color: var(--k); margin-bottom: 3px; }
+.fb-box p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px; }
+.fb-meta { grid-column: 1 / -1; display: flex; gap: 10px; align-items: center; font-size: 13px; color: var(--muted); margin-top: -4px; flex-wrap: wrap; }
+.car { position: relative; border-radius: 12px; overflow: hidden; background: var(--chip); }
+.car-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; scroll-behavior: smooth; }
+.car-track::-webkit-scrollbar { display: none; }
+.car-slide { flex: 0 0 100%; scroll-snap-align: start; margin: 0; position: relative; aspect-ratio: 4 / 3; background: var(--chip); }
+.car.big .car-slide { aspect-ratio: 21 / 9; }
+@media (max-width: 700px) { .car.big .car-slide { aspect-ratio: 4 / 3; } }
+.car-slide img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.car-slide.broken img { display: none; }
+.car-slide.broken::after { content: "Photo not available"; position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: 14px; }
+.car-slide figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 40px 20px 16px; background: linear-gradient(transparent, rgba(20,8,10,.78)); color: #fff; display: grid; gap: 2px; }
+.car-slide figcaption b { font: 700 clamp(17px, 2.4vw, 24px)/1.2 var(--font-display); }
+.car-slide figcaption span { font-size: 13px; opacity: .9; }
+.car-btn { position: absolute; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; border-radius: 50%; border: 0; background: rgba(255,255,255,.92); color: #221a1c; font-size: 24px; line-height: 1; cursor: pointer; display: grid; place-items: center; box-shadow: 0 2px 10px rgba(0,0,0,.2); }
+.car-btn.prev { left: 10px; } .car-btn.next { right: 10px; }
+.car-btn:hover { background: #fff; }
+.car-dots { position: absolute; right: 14px; bottom: 12px; display: flex; gap: 6px; }
+.car-dots button { width: 9px; height: 9px; border-radius: 50%; border: 0; padding: 0; background: rgba(255,255,255,.55); cursor: pointer; }
+.car-dots button[aria-current="true"] { background: #fff; }
+.car-empty { border: 1.5px dashed var(--line); border-radius: 12px; padding: 40px 16px; text-align: center; color: var(--muted); display: grid; gap: 6px; justify-items: center; }
+.car-empty svg { width: 36px; height: 36px; color: var(--scarlet); }
+.car-empty strong { color: var(--fg); font-size: 17px; }
+.posts { display: grid; gap: 18px; }
+.post { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--surface); }
+.post .car { border-radius: 0; }
+.post-body { padding: 14px 16px 16px; display: grid; gap: 6px; }
+.post-body h3 { font-family: var(--font-body); font-size: 18px; font-weight: 700; }
+.post-body p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.thumbs { display: flex; gap: 8px; flex-wrap: wrap; }
+.thumbs figure { margin: 0; position: relative; width: 76px; height: 76px; border-radius: 8px; overflow: hidden; background: var(--surface); }
+.thumbs img { width: 100%; height: 100%; object-fit: cover; }
+.thumbs button { position: absolute; top: 3px; right: 3px; width: 22px; height: 22px; border-radius: 50%; border: 0; background: rgba(0,0,0,.65); color: #fff; cursor: pointer; font-size: 14px; line-height: 1; }
+.upload-note { font-size: 13px; color: var(--muted); font-weight: 400; }
+.board { columns: 3 280px; column-gap: 14px; }
+.idea { break-inside: avoid; margin: 0 0 14px; background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--yr, var(--scarlet)); border-radius: 10px; padding: 14px 16px; display: grid; gap: 6px; }
+.idea.senior { --yr: var(--tile-staff-edge); }
+.idea h3 { font-family: var(--font-body); font-size: 17px; font-weight: 700; }
+.idea p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px; }
+.idea .sub { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-top: 4px; }
+.idea .safety { background: var(--chip); border-left: 3px solid #d39b2a; padding: 6px 10px; border-radius: 6px; font-size: 14px; }
+.idea .meta { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: 13px; color: var(--muted); }
+.subhead { font-size: 22px; margin: 36px 0 14px; }
+.card.jump { cursor: pointer; text-align: left; font: inherit; }
+.card.jump:hover { border-color: var(--scarlet); }
+
+.toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--fg); color: var(--bg); padding: 10px 18px; border-radius: 999px; font-weight: 600; font-size: 14px; z-index: 50; }
+.editbar { background: #fbe0a8; color: #3a2a00; font-size: 14px; }
+.editbar .wrap { padding-block: 8px; display: flex; justify-content: space-between; gap: 12px; align-items: center; flex-wrap: wrap; }
+footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+footer .wrap { padding-block: 20px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.motto { font-family: var(--font-display); font-style: italic; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<header class="mast">
+  <div class="mast-bg"><svg class="mast-pattern" viewBox="0 0 100 100" aria-hidden="true">
+    <g fill="none" stroke="#fff" stroke-width="1.2">
+      <ellipse cx="50" cy="50" rx="44" ry="16"/><ellipse cx="50" cy="50" rx="44" ry="16" transform="rotate(60 50 50)"/><ellipse cx="50" cy="50" rx="44" ry="16" transform="rotate(120 50 50)"/>
+    </g><circle cx="50" cy="50" r="6" fill="#fff"/>
+  </svg></div>
+  <div class="wrap">
+    <div class="mast-top">
+      <a class="brand" href="#home" aria-label="Science Hub home">
+        <svg class="shield" viewBox="0 0 44 52" aria-hidden="true"><path d="M2 2h40v22c0 13-9 21-20 26C11 45 2 37 2 24z" fill="#fff"/><path d="M6 6h32v18c0 10-7 17-16 21C13 41 6 34 6 24z" fill="#cf082b"/><text x="22" y="30" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-weight="700" font-size="15" fill="#fff">SP</text></svg>
+        <span><span class="brand-name">St Peter's Science</span><br><span class="brand-sub">Staff Hub · Faculty of Science</span></span>
+      </a>
+      <div class="mast-meta">
+        <span id="today"></span>
+        <span id="authBox" class="auth-box"></span>
+        <button class="btn small" id="staffToggle" hidden>Staff access</button>
+      </div>
+    </div>
+    <div class="search" role="search">
+      <svg class="s-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <label class="sr" for="q">Search the Science Hub</label>
+      <input id="q" type="search" autocomplete="off" placeholder="Search pages, resources, notices, events…  e.g. Year 10 assessment, titration, PLD" aria-controls="results" aria-expanded="false">
+      <kbd>/</kbd>
+      <div class="results" id="results" role="listbox" hidden></div>
+    </div>
+  </div>
+</header>
+<div class="editbar" id="editbar" hidden><div class="wrap"><span><b>Editing links.</b> The link boxes are at the bottom of the home page. Paste a web address (starting https://) into any box. Changes save as you leave each box.</span><button class="btn small" id="editDone">Done</button></div></div>
+
+<main class="wrap" id="view"></main>
+
+<footer><div class="wrap"><span>St Peter's School · Science Faculty staff hub</span><span class="motto">Structa Saxo</span></div></footer>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+
+
+/* Junior Science 2027 — from the department Google Drive (shared drive "Junior Science 2027"). */
+const gFile = (id) => `https://drive.google.com/file/d/${id}/view`;
+const gFolder = (id) => `https://drive.google.com/drive/folders/${id}`;
+const gDoc = (id) => `https://docs.google.com/document/d/${id}/edit`;
+const JUNIOR = {
+  root: gFolder("14iMJENF4VrasyowXy62Gg_Hx-fMprhb_"),
+  years: [
+    { y: 7, folder: gFolder("10bnqF_-AcMhUI3N0joLOY1WdqwLzZXVZ"), info: gFolder("1iD62s87b4F4CTUwNC0iPTWMQukpPV5x2"),
+      outline: gFile("14_gBBnY_7enLTuJriusDGXrfby_BK-fK"), calendar: gFile("1w7aBIwSGNxtt6BNSdunshb0LmJiWFYsw"), journey: gFile("1L3xyJgdQa0cTG80JS3RPSn8lgZF8Ivg7"),
+      units: [["01", "States of Matter and Particle Model", "1T91rpOw8VLMDgkPjiYnbagX5mToKZS9T"], ["02", "Thermal Energy", "1G6OAI3lUSeEuviWFN6UJq7qORXL55iJn"], ["03", "Forces and Speed", "1k2kNYEkh-PRx7w33tlu4Xf-IdBNeEjaD"], ["04", "Cells and Organisation", "1XmvzbfDzGfSVs5qrxnGiq8d3nILjPj4X"], ["05", "Ecosystem Interactions", "1B06oxv1zLkq6YW3cA_EY45WFKEYhRqQi"], ["06", "Survival Adaptations", "1qAXJFJghUBTHUaCAialpHo_w6I8WyBHB"], ["07", "The Earth", "1ZgvIHY-HBZnUdHXGdwwU_lpwZ0v9pd4h"], ["08", "Material Properties (if time allows)", "1ANWpdd26uYpDtuTKooFOqx-n8hzG0LWm"]] },
+    { y: 8, folder: gFolder("1F3mCw3MSUHvKB_HsP35rwv9YHZvua3tI"), info: gFolder("1NEWyfqoZaSeDGFmN1rINsHCpRht7oFNa"),
+      outline: gFile("1j159eS0TCnAgjVmhC1Ef6qhqZX5Z8Kay"), calendar: gFile("1vmxc5Q8yYW2RDBJ5YLBQ4eRiC9w-5we1"), journey: gFile("1_95TZSD1redCzSw_RFHd9kACpXq1M1U9"),
+      units: [["09", "Mixtures", "1G6nAVHGMLgYH7pgETGY4ES6j9f_QI-jj"], ["10", "Concentration and Solubility", "1vpGKatwful821uHNmY1Zd_o-1vlIRmXP"], ["11", "Reproduction and Development", "1rt8gv37y8xerXJ_qhnW9Nr0J9fhSYDYX"], ["12", "Adaptation and Evolution", "1HMR4XaCEQ-kYKskkYQ74wrYnsUsgR0fE"], ["13", "Forces and Motion", "1Q7BifgTTqYppvHod8oe5BCOab7HUZLSF"], ["14", "Behaviour of Light", "1V0DTlGUohO5nR9BCCRwU_O9ljBG3TKU6"], ["15", "Earth, Moon and Sun", "1cTm3N1JdERDs0LlIxR_pT4lWxK8FfnaQ"], ["16", "Digestive System (if time allows)", "1NV8q00ZR8u4ICIHm_SR7Flswe0dhw7_X"]] },
+    { y: 9, folder: gFolder("1z8OAmJ9tbKW7ryWzuXZpZq4dua8CEFTG"), info: gFolder("123TEBN7GlOT84v2e3H99Dg-lS-c5nMXw"),
+      outline: gFile("1lknjf5uEWLX3FbfUZ8NeBIZxzAUMWcjT"), calendar: gFile("1Mn67Ayu6l76t-SuvAwEze9XMNL_jXBfX"), journey: gFile("1X4p6-hBBP3OM4QFUJ1N1lR0bbSRq5kt-"),
+      units: [["17", "Elements, Compounds and Periodic Table", "1vqBY6POZ-5RQRsSzvtrOS3ATv-IMYpqp"], ["18", "Atomic Structure and Chemical Bonding", "1F8eAuhXQRY9-974FxVBay4OHHSJOO9Hs"], ["19", "Solar System", "1GIdE9QduIVKkircvxQqMona9iuyDpLQ8"], ["20", "Forces, Motion and Solid Pressure", "11DFOnUpbtikXyPJmQsKdhzF2Px5c-Vq4"], ["21", "Electricity and Circuits", "15xtEosQFs3Vnsso_HyuU_QczwiNWzfDv"], ["22", "Cell Structure", "1Ck26qRHBnaadTb6RmyOWyqofoodttwsB"], ["23", "Disease and Immunity", "1PDeram5Mb3WDjkfHz18DZ14dRRNyOLue"], ["24", "Cell Processes", "1dYUQaj0PDUjxGOizM1O073NCCWEXIO8T"]] },
+    { y: 10, folder: gFolder("1WMGqafhqAf8uFxdhfh33F-YJa2VmI5ok"), info: gFolder("1P7sJkZmPJns71NM3AdsQX4fHZAfTY2rT"),
+      outline: gFile("1LADuaDq14Qq7gDhKHI4kEysl04G8DD-d"), calendar: gFile("1M0VlJiIi6urxoiOzBSNNkWEt1fdGOHcs"), journey: gFile("11ycO-WE4IQhdNf3YmgFDH8bGbzph5rxo"),
+      units: [["25", "Chemical Reactions and Equations", "1iSwfjO93iJeQpoWpkUnDuvSin-9qsliX"], ["26", "Waves", "1JnG_o1rd-7cErUh1XIurDjOBdTdGDYYO"], ["27", "Determining Organism Traits", "1dWVN7N9eDqDbfQ0avWmrgGuRB6RhfjzJ"], ["28", "Nervous Control and Thermoregulation", "14B0JmkYaNVeGRFO_Y5B81wQXzwscxfER"], ["29", "Fluid Pressure and Buoyancy", "1zJR4Vbf5WSsEcxsPOWBnG0S6vOCRFVNW"], ["30", "Earth Systems, Water and Ecosystems", "1UpGhiFTJWxEkszNqPteh3HqoBPuFEKEd"], ["31", "Plate Tectonics", "1XhM2-2gYrxUC31jYGnrOV4dgIsiTzEZM"]] },
+  ],
+  planning: [
+    { title: "Junior Science Overview 2027", url: gFile("1FTY0kABWHjcfl8ghLvTqXyyzCzz_ssxF"), desc: "The Years 7–10 overview: unit order and timing across the year." },
+    { title: "Planning and Progression Guide 2027", url: gFile("10a4aZT6teH-A6WyQ_N1V6xp8KEY59MXX"), desc: "How learning builds from Year 7 to Year 10." },
+    { title: "Unit plan template", url: gDoc("1gpdTyzLrcPjfTDXecy_MYYToZkYgPfGgWxsyiJe1XnQ"), desc: "STP unit plan (23.10.26). Make a copy before you start planning." },
+    { title: "Full Knowledge and Practices 2027", url: gFile("19pjwoG2zTktwPckGWHC4bwmbOGreNBCU"), desc: "The full set of knowledge and practices statements." },
+    { title: "Curriculum Coverage Audit 2027", url: gFile("1WwOtFkRWwsRkZlUPXVswRufuGth2D6Ie"), desc: "Spreadsheet: where each curriculum statement is covered." },
+    { title: "Statistics Coverage Map 2027", url: gFile("1JDKGx-Go22T6VMBgUxvJLiKKO824zxtv"), desc: "Where statistics and data skills are taught." },
+    { title: "2026 to 2027 Statement Movement", url: gFile("16u7sXjVoDObDJDRRU2cdn5fAzvqY9KKH"), desc: "Spreadsheet: statements that moved between years for 2027." },
+    { title: "Curriculum Overview and Planning Docs folder", url: gFolder("15o1xpYNFiizeunvPFfY5zQW3Ig_fhTGi"), desc: "Everything above, in one Drive folder." },
+    { title: "Feedback from 2026", url: gFolder("1Kqjqi1ImJG9qc0BEGy7KV21bzsdIEaSa"), desc: "Staff feedback on the 2026 course, used to shape 2027." },
+    { title: "Junior Science 2026 (last year)", url: gFolder("1m9POoyxCelgHCCLm0khqmrWToGb9xCEP"), desc: "Last year's folder, for reference." },
+  ],
+  scienceFair: gFolder("1pHYklDF7dnHmT9CaCwQ3TYUGpb5sUMVJ"),
+};
+
+/* Senior subjects and PLD — from the department Google Drive. */
+const gSheet = (id) => `https://docs.google.com/spreadsheets/d/${id}/edit`;
+const gSlides = (id) => `https://docs.google.com/presentation/d/${id}/edit`;
+const SENIOR = {
+  biology: {
+    root: gFolder("1PNn26ab7QYMxV5100XRwO4RDLDBrrrXf"),
+    assessments: gSheet("1kvveNdlPpyhdXHlYDLNRo1mcDZvi_FTafq7_ebg7JyE"),
+    sequence: gFolder("1EEdotHS1SDkn0v3pnbUxZIXMKWH_5vmy"),
+    courses: [
+      { name: "Diploma Biology", tag: "Year 11", outline: gDoc("1itQK-TiB1gPVyGZ_diWGsGt8lxi9w1rhYNhbzysbgVY"), overview: gDoc("11yd_M8kaHhc9_oC5Jgk1LU8391gz_6CycBTPIX_tZO8"), calendar: gDoc("1nr_QIVdmEadMotdBFBVCHkr3XAqsieZ6tbrG042mOU8"), folder: gFolder("1Nea6q8wItRPKPVfnSq-8_ewW0Jv2ApSm") },
+      { name: "Diploma Analytical Biology", tag: "Year 11", outline: gDoc("14YQTQpNYwPHvN0UFESpGtyBEyXmmbxRP9-1orMt9g-w"), calendar: gDoc("1nr_QIVdmEadMotdBFBVCHkr3XAqsieZ6tbrG042mOU8"), folder: gFolder("1Nea6q8wItRPKPVfnSq-8_ewW0Jv2ApSm"), note: "Shares the Year 11 BIO/BIX calendar" },
+      { name: "Level 2 Biology", tag: "Year 12 · NCEA", outline: gDoc("1H_EWyYkkQbjFiQK-73xL6T_xPnGK1tU7Yop4iZ4x5aE"), overview: gDoc("1iQsoru4TPuNDGr6zPRPwDZ8MtqtBdRmYdej7wDIEgoA"), calendar: gDoc("10YhQPw0JsJZV4i5EvMixs8PLxIHOUr4Z0t5mWoIrP4w"), folder: gFolder("1K8ABKmtpm7j_-cg5sGISif1OWAVhwARH") },
+      { name: "Level 3 Biology", tag: "Year 13 · NCEA", outline: gDoc("10foVf5B6jZoOMQk37l-LJ4MimfUv43uHw0RmNSUyR9k"), overview: gDoc("1wTpA3XC2keFuOcU66qFrpmHcayftYOsMacGaz_0A-xA"), calendar: gDoc("11z9MvAeQN3nQ73MepE5KGt0Kgje6YQTbaIMzCc4ExrM"), folder: gFolder("1QI6TFGHrHQa6NyxXVXltnwSOfSNLTfJs") },
+      { name: "IB Biology", tag: "Years 12–13 · IB", outline: gDoc("1Y2uvPvNCeCrmzLwjqNhK8nWAeBWYc0de1L-WGbjod60"), folder: gFolder("1W_qYe4FV40pjw5HsWGzSwAX30xQxljLz"), note: "Outline covers 2026–2027" },
+      { name: "Scholarship Biology", tag: "Year 13", folder: gFolder("1AkEDFbQo8u83HQPIrvfLmH8c7qUmzjFb") },
+    ],
+    docs: [
+      { title: "Biology assessment schedule and responsibilities", url: gSheet("1kvveNdlPpyhdXHlYDLNRo1mcDZvi_FTafq7_ebg7JyE"), desc: "Spreadsheet: assessment dates and who is responsible (2026 copy)." },
+      { title: "Derived grade exams", url: gFolder("1e3hUB9DNNffA2hOKq6YFbOb29dufert3"), desc: "Practice and derived grade exam papers." },
+      { title: "Diabetes Research Task 2026 (marking schedule)", url: gFile("1jPkt_ZskzinZk4812S6N80yEgm9B6GSC"), desc: "Research task and marking schedule." },
+      { title: "2027 Biology course outlines and calendars", url: gFolder("1EEdotHS1SDkn0v3pnbUxZIXMKWH_5vmy"), desc: "All 2027 outlines, overviews and calendars in one folder." },
+      { title: "Lab safety", url: gFolder("12uB-S46JIJmcam-Rp4w5hdLzdFtROjyb"), desc: "Biology lab safety documents." },
+      { title: "EOTC", url: gFolder("1T_l0U18zGixf-9-22MRiZIfM3FGPsc5l"), desc: "Trips and field work paperwork." },
+      { title: "St Peter's Google Slides template", url: gSlides("1EbUSDBdUFL1xKbWmLb8l9KbDPJCT7ySQivSflkcAgwo"), desc: "Branded slide template for lessons." },
+      { title: "Biology department administration", url: gFolder("1nnk_Fh9KVjzBmeN_1TCY-S5kqYbIeqr6"), desc: "Everything above, plus the archive." },
+    ],
+  },
+  chemistry: {
+    root: gFolder("1KLo8oumpNL9xOCorgbjRIitP1GVm6sQr"),
+    assessments: gSheet("1Ah7E4fnv2qqv56RRTPHAL7UjKZD5LM5tkBDhBDeyizI"),
+    sequence: gFolder("19lyjWqTCN1UXm5-WLHdgLSnN-viBOQPU"),
+    courses: [
+      { name: "Diploma Chemistry", tag: "Year 11", outline: gDoc("1CUtFf2omqIZFZu_MaaaeYaJgBCBwSDz-Os2w4cm70lc"), calendar: gFile("1Oe_ap_r-4Pe6PHgwa1RHgKsDogazx1Zg"), folder: gFolder("1YbHEbqaH6JXgTswYAWfXmaFTqFrEAtaQ") },
+      { name: "Diploma Analytical Chemistry", tag: "Year 11", outline: gDoc("1MixYYvplLmRYU5XT65Mpc_USS3ZBhtn0bjzso1l6Cwo"), calendar: gFile("1xLkKkFgOuI8Z8aIQTUhypVkWRByaGucp"), folder: gFolder("1YbHEbqaH6JXgTswYAWfXmaFTqFrEAtaQ") },
+      { name: "Level 2 Chemistry", tag: "Year 12 · NCEA", calendar: gFile("1FWoqWW_SVnMnfW8WRaUAxkeJ6HgLRGPD"), folder: gFolder("1JsrDweyB2KcbrfJUZEtqfuXq1BNNwVP_"), note: "No 2027 outline in the folder yet" },
+      { name: "Level 3 Chemistry", tag: "Year 13 · NCEA", calendar: gFile("1e87JPGx8UEGovZ4QoTcg4GFDyw_TdWRy"), folder: gFolder("12Fd5Hb8zdVcqc6KhkCdMM9cnIYcukCsJ"), note: "No 2027 outline in the folder yet" },
+      { name: "IB Chemistry", tag: "Years 12–13 · IB", outline: gDoc("1JAjPDwnegpl8HbwzQqMJTPNFpKgTnFyZYhn_cPSgSk8"), calendar: gFile("1ruCnYz6GYDKzbdA6fJN0FrHj-w5ArdwP"), folder: gFolder("1pfKMlPz0iBJgHH-nDPGqXS-cSj2c258M"), note: "Calendar covers 2027–28" },
+      { name: "Scholarship Chemistry", tag: "Year 13", folder: gFolder("1HDgvXfLaJGiqeIG2uvPehFEM2DxOVWCC") },
+    ],
+    docs: [
+      { title: "Test moderation and marking allocation", url: gSheet("1Ah7E4fnv2qqv56RRTPHAL7UjKZD5LM5tkBDhBDeyizI"), desc: "Spreadsheet: who marks and moderates each test (2026)." },
+      { title: "NZIC exams", url: gFolder("1uWB4V_Wkdpt8C4a4tsNBGiia01XVLzCG"), desc: "NZ Institute of Chemistry exam papers." },
+      { title: "2027 Chemistry course outlines and calendars", url: gFolder("19lyjWqTCN1UXm5-WLHdgLSnN-viBOQPU"), desc: "All 2027 outlines and calendars in one folder." },
+      { title: "2027 calendar template", url: gFile("14-vvTgVNbr8KVMBXMFhwXZWlJd8BznRT"), desc: "Blank course calendar for 2027." },
+      { title: "Careers in Chemistry", url: gFolder("1K3c_p3sIEYK_JNbUGr0VAQII6JMqyWQq"), desc: "Careers material for students." },
+      { title: "Competitions", url: gFolder("1mmNbRU-HFNVIs_m7gaVoUsZe7SoKMs7V"), desc: "Chemistry competition entries and resources." },
+      { title: "EOTC", url: gFolder("1lMgutJNfgwpWqYphPsiYxc3p-nPCt3Te"), desc: "Trips paperwork." },
+      { title: "Faculty report: data analysis", url: gFolder("15GfxPybm-7t60w26-WvTenTJ4DmEyqaN"), desc: "Results analysis for the faculty report." },
+      { title: "Meeting minutes", url: gFolder("1tkMRMPnltvZq8Pt0VtO61PcywzFg8XiQ"), desc: "Chemistry department meeting minutes." },
+      { title: "Chemistry administration", url: gFolder("1AMNwE7Ybu24JOvKXaclO4gURc_v6d_ul"), desc: "Everything above, plus previous years." },
+    ],
+  },
+  physics: {
+    root: gFolder("1Cg2n57WRz64FUuGBzx0semw0m0Afw3f2"),
+    assessments: gFolder("1DWLRCmPrN-WT1ukUsLQDQTtjLAZH8Mt9"),
+    sequence: gFolder("1zhghRS-Jcyn65f162Fg6JzNmZye4ocfL"),
+    courses: [
+      { name: "Diploma Physics", tag: "Year 11", outline: gDoc("1tsbXYSlaFCynBwxDZluS217lVe213XhHs2M2Ssb8UsY"), calendar: gFile("1z1XbWJG59OJcxztM8T6zQmyCySChugeq"), folder: gFolder("1uWinzE2a9Ca8vf4THQTtMjC8Y8qT97Os") },
+      { name: "Diploma Analytical Physics", tag: "Year 11", outline: gDoc("1m5CXMDMk2ZUZe3JV1lXMG0OKAwhMZdVbaBCqpq2SK3o"), folder: gFolder("1uWinzE2a9Ca8vf4THQTtMjC8Y8qT97Os"), note: "No separate calendar in the folder" },
+      { name: "Level 2 Physics", tag: "Year 12 · NCEA", outline: gDoc("1uwBwdl2_p7zMmLDxiIKFpHgREM_K6leHd7QgF4Dyky0"), calendar: gFile("1FH4HmbP_U6SDoIZhxl5EqHB_P8mk5ZUR"), folder: gFolder("18XQRAq3YV9U3W0YxgM1YD8LEmWEIFtMK") },
+      { name: "Level 3 Physics", tag: "Year 13 · NCEA", outline: gDoc("1MFD1XjPGQRhY6TSltGhERFyIILQAiDUFLJf6UQgY9Vw"), calendar: gFile("1MHRsAibnzFJcN6s4GEiVn6aaV0D8A-W7"), folder: gFolder("1sMfncNSHMiZn7mKeYdnf5gnGPpZYlyHQ") },
+      { name: "IB Physics first year", tag: "Year 12 · IB", outline: gFile("1LlqWqQU192xGMUNLwrBGpNV9WOiBfxF8"), calendar: gFile("1anFFb7x-7NB_bRhcDrXVKw_B8R5ckYif"), folder: gFolder("1LYH7pTBj63kTw6r5h8BAGR6aOp5xw1hP"), note: "Outline covers 2027–28" },
+      { name: "IB Physics second year", tag: "Year 13 · IB", outline: gFile("1RUICIWXoAUFPGemSDmaQTIvwnbsxNjta"), calendar: gFile("1402cIFnSbfVrLY0LrLO4uzZYIXkoRTqe"), folder: gFolder("1LYH7pTBj63kTw6r5h8BAGR6aOp5xw1hP"), note: "Outline covers 2026–27" },
+      { name: "Scholarship Physics", tag: "Year 13", folder: gFolder("1y7AIxZTiDqPsl_YkUikdSU045MGEkU3o") },
+    ],
+    docs: [
+      { title: "Derived grade exams", url: gFolder("1DWLRCmPrN-WT1ukUsLQDQTtjLAZH8Mt9"), desc: "Derived grade exam papers and schedules." },
+      { title: "Past NCEA exams", url: gFolder("1h7avgtTNk6nMWE4gfBpe_rx3jdKHC1J1"), desc: "NCEA Physics past papers." },
+      { title: "Past exams: NZIP and NCEA", url: gFolder("1JZJ5Qk8oN53lF_N9vfmyhEOWYeCof64Z"), desc: "NZ Institute of Physics and NCEA papers." },
+      { title: "Year 11 Diploma exam documents", url: gFolder("1Yj637g-ZEE6W4tJIP7iMINZZJUH82SCV"), desc: "45 and 60 minute exam documents to use." },
+      { title: "2027 course outline template", url: gDoc("1dHutKP4pk3XW04Slgmitc91Y3WfhlBSHpRD-iAybuGk"), desc: "Template for writing 2027 course outlines." },
+      { title: "2027 Physics course outlines and calendars", url: gFolder("1zhghRS-Jcyn65f162Fg6JzNmZye4ocfL"), desc: "All 2027 outlines and calendars in one folder." },
+      { title: "NCEA videos", url: gFolder("14fRnAVZVG9VwyuNmXoZFChnmod5O_FLb"), desc: "Video resources for NCEA Physics." },
+      { title: "Diagnostic maths tests", url: gFolder("1P8nKa00sZy9Q6pAMF3AYKYNI9Kvdptbw"), desc: "Maths skills checks for physics students." },
+      { title: "Competitions", url: gFolder("1fPr6y-rAwN2D_U6fFfuoyTQmQULup160"), desc: "Physics competition entries and resources." },
+      { title: "Department statistics and report", url: gFolder("1DbqRMEx4hDWUE2gbmNGUPFSVD6SmH7kn"), desc: "Results statistics and the department report." },
+      { title: "Student data", url: gFolder("1wrXJoexMUGTDTtDdsbrLNmliewDH5egb"), desc: "Student data, including SPD." },
+      { title: "ICT, equipment, subscriptions, budget and books", url: gFolder("17dx9Rf-Io7gddzaWIHINIHWArCrLqKWz"), desc: "Department resourcing." },
+      { title: "Meeting minutes", url: gFolder("1en7Jm90Fh2r5Xun8eNBFFyObHxUY_y0Z"), desc: "Physics department meeting minutes." },
+      { title: "Physics department administration", url: gFolder("1I-hB0C1upxZEqin5dbgkBOFVht3si-X1"), desc: "Everything above in one folder." },
+    ],
+  },
+};
+const PLD_2026 = {
+  folder: gFolder("1L53QaRmc2qRaCrWqpYLzBTNn-qCZnDGr"),
+  sessions: [
+    { title: "Optional AI Website PLD", when: "13 Nov 2026", url: gFolder("1_tpJ0Je9Ag4oJyGwuq7CzJqW2lBAJUa1") },
+    { title: "Faculty Meeting", when: "5 Nov 2026", url: gFolder("1aM76fYI3gDzHz-WHtZVzTuKwEn3NQaOa") },
+    { title: "Faculty Meeting", when: "Fri 23 Oct 2026", url: gFolder("1NZy-4r4p1ArJjKvAfd_nwft4Qf00C7Tp") },
+    { title: "Faculty Meeting", when: "Mon 12 Oct 2026", url: gFolder("10RS-REVqbOWvd9D2W0zVpZQuB8PMYd9t") },
+    { title: "Faculty Meeting", when: "7 Sep 2026", url: gFolder("1HsXZdDpD8stRw9Az9DIijzCh60Dx3j9e") },
+    { title: "Faculty Meeting", when: "10 Aug 2026", url: gFolder("1k0A2-RLbB8ZRKKdg1GRXofKOboioOz09") },
+    { title: "Teacher Only Day", when: "20 Jul 2026", url: gFolder("1qsJi-3jhbCgmwVAhbZ04ivBu3gKBc03X") },
+    { title: "PD session", when: "1 May 2026", url: gFolder("1p8FKE8xgESMxM4q_RdhZcIo6VvHL8YHr") },
+    { title: "Teacher Only Day", when: "20 Apr 2026", url: gFolder("12lWSJXKvIhUlSAExkVoh-g6StSLD8JRl") },
+    { title: "Session 1: Show Me Boards", when: "Term 1 2026", url: gFolder("1OBSaY0-DE0GXyW5tjcFQiDmswqxRZz9p") },
+  ],
+};
+
+/* =====================================================================
+   LINKS — the web addresses behind every button.
+   Editors can also set these on the page itself with "Edit links";
+   values saved there override the defaults below.
+   ===================================================================== */
+const DEFAULT_LINKS = {
+  "planner": "",
+  "riskassess": "https://www.riskassess.co.nz/",             // Risk assessment site                // Planner programme (built by a staff member)
+  "pgc": "",                    // PGC system (built by a staff member)
+  "retrieval": "",              // Retrieval practice builder
+  "junior.assessments": "", "junior.resources": JUNIOR.root, "junior.student": "", "junior.calendar": "", "junior.sequence": JUNIOR.planning[0].url,
+  "biology.assessments": SENIOR.biology.assessments, "biology.resources": SENIOR.biology.root, "biology.calendar": "", "biology.sequence": SENIOR.biology.sequence,
+  "chemistry.assessments": SENIOR.chemistry.assessments, "chemistry.resources": SENIOR.chemistry.root, "chemistry.calendar": "", "chemistry.sequence": SENIOR.chemistry.sequence,
+  "physics.assessments": SENIOR.physics.assessments, "physics.resources": SENIOR.physics.root, "physics.calendar": "", "physics.sequence": SENIOR.physics.sequence,
+};
+
+const ICONS = {
+  assessments: '<path d="M9 3h6l1 2h3v16H5V5h3z"/><path d="m9 13 2 2 4-4"/>',
+  resources: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M8 7h7"/>',
+  student: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+  calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  sequence: '<path d="M4 6h10M4 12h16M4 18h7"/><circle cx="18" cy="6" r="2"/><circle cx="15" cy="18" r="2"/>',
+  ext: '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+  arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  photo: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 8"/>',
+};
+const svg = (k, cls = "") => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[k]}</svg>`;
+
+const SUBJECT_TILES = [
+  { key: "assessments", name: "Assessments", desc: "Assessment schedules, tasks, marking schedules and moderation." },
+  { key: "resources", name: "Resources", desc: "Shared lesson resources, slides, practicals and worksheets." },
+  { key: "student", name: "Student website", desc: "The site students use for notes, revision and homework." },
+  { key: "calendar", name: "Calendar", desc: "Key dates, assessment weeks and trips for this course." },
+  { key: "sequence", name: "Teaching sequence", desc: "Unit order, timings and learning outcomes for the year." },
+];
+
+/* Destinations. n = keyboard shortcut, shown like an atomic number. */
+const DEST = [
+  { id: "junior", n: "1", sym: "Js", name: "Junior Science", desc: "Years 7–10 science", cat: "subject", page: true,
+    blurb: "Everything for teaching Junior Science: assessments, resources, the student website, the calendar and the teaching sequence." },
+  { id: "biology", n: "2", sym: "Bi", name: "Biology", desc: "Senior Biology courses", cat: "subject", page: true,
+    blurb: "Senior Biology: assessments, resources, course calendars, the teaching sequence and department documents." },
+  { id: "chemistry", n: "3", sym: "Ch", name: "Chemistry", desc: "Senior Chemistry courses", cat: "subject", page: true,
+    blurb: "Senior Chemistry: assessments, resources, course calendars, the teaching sequence and department documents." },
+  { id: "physics", n: "4", sym: "Ph", name: "Physics", desc: "Senior Physics courses", cat: "subject", page: true,
+    blurb: "Senior Physics: assessments, resources, course calendars, the teaching sequence and department documents." },
+  { id: "practicals", n: "P", sym: "Pr", name: "Practicals", desc: "Risk assessments and practical ideas", cat: "subject", page: true,
+    blurb: "The risk assessment site, lab safety documents, and a board where staff share practicals that worked for each year group." },
+  { id: "feedback", n: "F", sym: "Fb", name: "Unit feedback", desc: "Junior unit WWW / EBI", cat: "subject", page: true,
+    blurb: "What went well and even better if, for each Learning Focus and assessment in every Junior Science unit." },
+  { id: "pld", n: "5", sym: "Pd", name: "PLD", desc: "Our latest PLD and external courses", cat: "staff", page: true,
+    blurb: "Resources from our most recent professional learning, plus PLD on offer from outside providers." },
+  { id: "planner", n: "6", sym: "Pl", name: "Planner", desc: "Staff planning programme", cat: "staff", link: "planner" },
+  { id: "pgc", n: "7", sym: "Pg", name: "PGC", desc: "Professional growth cycle", cat: "staff", link: "pgc" },
+  { id: "week", n: "8", sym: "Wk", name: "This week / Next week", desc: "What's on across school", cat: "school", page: true,
+    blurb: "Everything on the St Peter's calendars, plus Science events added here. Use the arrows or Jump to for later weeks." },
+  { id: "retrieval", n: "9", sym: "Rp", name: "Retrieval Practice", desc: "Build retrieval starters", cat: "staff", link: "retrieval" },
+  { id: "enrichment", n: "0", sym: "En", name: "Enrichment", desc: "What's on and NZ opportunities", cat: "school", page: true,
+    blurb: "Enrichment happening at St Peter's right now, and competitions and opportunities for students across Aotearoa." },
+];
+
+/* Curated external opportunities and PLD providers (static, real organisations). */
+const NZ_OPPS = [
+  { title: "NZ International Biology Olympiad", url: "https://nzibo.org", subject: "Biology", years: "Years 11–12", when: "Selection exam usually Term 2–3", desc: "National programme that selects the four-student NZ team for the International Biology Olympiad." },
+  { title: "NZ Chemistry Olympiad", url: "https://www.canterbury.ac.nz/study/academic-study/science/science-outreach-for-schools/chemistry-olympiad", subject: "Chemistry", years: "Years 11–13", when: "Selection runs through the year", desc: "Training and selection for the NZ team at the International Chemistry Olympiad." },
+  { title: "NZIC Titration Competition", url: "https://nzic.org.nz", subject: "Chemistry", years: "Senior", when: "Regional rounds, usually Term 2", desc: "Teams of three compete on accuracy of practical titrations. Run by the NZ Institute of Chemistry branches." },
+  { title: "Otago Senior Science Quiz", url: "https://www.otago.ac.nz/sciences/engagement/outreach/senior-science-quiz", subject: "General science", years: "Senior", when: "Registrations usually close Term 2", desc: "Team quiz across biology, chemistry, physics and earth science from the University of Otago." },
+  { title: "NZ Engineering Science Competition", url: "https://www.auckland.ac.nz/en/engineering/about-the-faculty/engineering/engineering-science/new-zealand-engineering-science-competition.html", subject: "Physics", years: "Years 12–13", when: "Usually August", desc: "Team problem-solving day applying maths and physics to real engineering problems. University of Auckland." },
+  { title: "Big Science Competition", url: "https://www.asi.edu.au/programs/big-science-competition/", subject: "General science", years: "Years 7–12", when: "Usually May", desc: "Online competition covering biology, chemistry, physics and earth science, open to NZ schools." },
+  { title: "ICAS Science", url: "https://www.icasassessments.com", subject: "General science", years: "Years 3–13", when: "Usually Term 2–3", desc: "Skills-based science assessment with certificates and medals." },
+];
+const PLD_PROVIDERS = [
+  { title: "Science Learning Hub – Pokapū Akoranga Pūtaiao", url: "https://www.sciencelearn.org.nz", desc: "Free teacher PLD, webinars and NZ-context resources." },
+  { title: "NZ Association of Science Educators (NZASE)", url: "https://nzase.org.nz", desc: "Subject associations, regional events and the SCICON conference." },
+  { title: "Biology Educators' Association (BEANZ)", url: "https://www.beanz.org.nz", desc: "Biology teacher network, resources and workshops." },
+  { title: "NZ Institute of Chemistry (NZIC)", url: "https://nzic.org.nz", desc: "Chemistry teacher days, ChemEd events and branch workshops." },
+  { title: "NZ Institute of Physics (NZIP)", url: "https://www.nzip.org.nz", desc: "Physics teacher network and conference." },
+  { title: "Royal Society Te Apārangi", url: "https://www.royalsociety.org.nz", desc: "Teacher fellowships, awards and science programmes." },
+];
+
+const NOTICE_CATS = [
+  { id: "general", name: "General" }, { id: "urgent", name: "Urgent" }, { id: "labs", name: "Labs & technicians" },
+  { id: "assessment", name: "Assessment" }, { id: "events", name: "Events" },
+];
+
+/* ---------- helpers ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const safeUrl = (u) => (typeof u === "string" && /^https:\/\//i.test(u.trim()) ? u.trim() : "");
+const pad = (n) => String(n).padStart(2, "0");
+const isoDay = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const parseDay = (s) => { const [y, m, d] = String(s).split("-").map(Number); return new Date(y, (m || 1) - 1, d || 1); };
+const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const fmtDay = (s) => { const d = parseDay(s); return `${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`; };
+const fmtAgo = (ms) => { const m = Math.round((Date.now() - ms) / 60000); if (m < 1) return "just now"; if (m < 60) return `${m} min ago`; const h = Math.round(m / 60); if (h < 24) return `${h} h ago`; const d = Math.round(h / 24); return d < 14 ? `${d} days ago` : new Date(ms).toLocaleDateString("en-NZ"); };
+const lsGet = (k, f) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : f; } catch { return f; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast._t); toast._t = setTimeout(() => (t.hidden = true), 2400); }
+function mondayOf(d) { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); const off = (x.getDay() + 6) % 7; x.setDate(x.getDate() - off); return x; }
+
+/* ---------- state + storage ---------- */
+const state = {
+  db: null, user: null, me: null, canEdit: false, shared: false, ready: false,
+  links: { ...DEFAULT_LINKS, ...lsGet("sp-links", {}) },
+  notices: [], events: [], opps: [], pld: [], fb: [], enr: [], prac: [], pracYear: "all", pracUnit: "", pracFormYear: "", names: {}, assets: null, pendingFiles: [], pendingPreviews: [], enrStatus: "", fbYear: "all", fbUnit: "", fbPrefill: "",
+  noticeFilter: "all", weekOff: 0, editing: false, forms: {}, hidden: lsGet("sp-hidden", []), customising: false, staffOpen: false, fbMode: false, fbReady: false, calMsg: "", photos: {}, myName: "", authError: "", staffList: [], school: [], schoolSync: 0, calOff: lsGet("sp-caloff", []),
+};
+
+/* Firebase back end for the GitHub-hosted copy (see SETUP.md). Paste the web app config from the
+   Firebase console here. It is not a secret: the Firestore security rules decide who can read or write,
+   and only people on the staff list get in. */
+const FIREBASE_CONFIG = { apiKey: "AIzaSyCAkFQQTjRIgGYQ5Cqk9ZF-LU5s-oHeH58", authDomain: "stp-science-hub.firebaseapp.com", projectId: "stp-science-hub", storageBucket: "stp-science-hub.firebasestorage.app", messagingSenderId: "952693372548", appId: "1:952693372548:web:df8e30d5a4a39660ca34d1" };
+const STAFF_DOMAIN = "stpeters.school.nz";
+const FB_SDK = "https://www.gstatic.com/firebasejs/10.12.2/";
+const fbPhotos = {
+  busy: {},
+  src(id) {
+    if (state.photos[id]) return state.photos[id];
+    if (!this.busy[id] && state.db) {
+      this.busy[id] = true;
+      state.db.collection("photos").doc(id).get().then((d) => { if (d.exists && typeof d.data().data === "string" && /^data:image\/(jpeg|png|webp);base64,/.test(d.data().data)) { state.photos[id] = d.data().data; clearTimeout(this.t); this.t = setTimeout(render, 150); } }).catch(() => {}).finally(() => { delete this.busy[id]; });
+    }
+    return "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 10"><rect width="16" height="10" fill="#ede8e3"/></svg>');
+  },
+};
+/* On the GitHub copy nothing shows until a listed staff member has signed in. */
+const gated = () => !!FIREBASE_CONFIG && !(window.claude && typeof window.claude.use === "function") && !state.me;
+function gateHTML() {
+  return `<section class="gate" aria-labelledby="gate-h">
+    <svg class="gate-shield" viewBox="0 0 44 52" aria-hidden="true"><path d="M2 2h40v22c0 13-9 21-20 26C11 45 2 37 2 24z" fill="#cf082b"/><path d="M6 6h32v18c0 10-7 17-16 21C13 41 6 34 6 24z" fill="#fff"/><text x="22" y="30" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-weight="700" font-size="15" fill="#cf082b">SP</text></svg>
+    <h1 id="gate-h">St Peter's Science Staff Hub</h1>
+    <p>For St Peter's Science staff only. Sign in with your school Google account to continue.</p>
+    ${state.authError ? `<p class="gate-err" role="alert">${esc(state.authError)}</p>` : ""}
+    <button class="btn primary" id="signIn" ${state.fbReady ? "" : "disabled"}>${state.fbReady ? "Sign in with Google" : "Loading…"}</button>
+  </section>`;
+}
+function authBox() {
+  const box = $("#authBox"); if (!box || !state.fbMode) return;
+  box.innerHTML = state.me ? `<span class="auth-me">${esc(state.myName || state.me)}</span> <button class="btn small" id="signOut">Sign out</button>` : "";
+}
+const blobToDataUrl = (b) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(b); });
+
+/* Each list lives in a shared db collection when the hub is opened as a published artifact,
+   and falls back to this browser's storage when the file is opened on its own. */
+const COLLECTIONS = { notices: "notices", events: "events", opps: "opportunities", pld: "pld", fb: "unitFeedback", enr: "enrichment", prac: "practicals" };
+
+function localList(key) { return lsGet("sp-" + key, []); }
+async function addItem(key, data) {
+  const body = { ...data, createdAt: Date.now(), authorId: state.me || "local" };
+  if (state.fbMode) body.authorName = state.myName || "";
+  if (state.db) { await state.db.collection(COLLECTIONS[key]).add(body); }
+  else { const arr = localList(key); arr.push({ id: "l" + Date.now(), ...body }); lsSet("sp-" + key, arr); state[key] = arr; render(); }
+}
+async function removeItem(key, id) {
+  if (state.db) { await state.db.collection(COLLECTIONS[key]).doc(id).delete(); }
+  else { const arr = localList(key).filter((x) => x.id !== id); lsSet("sp-" + key, arr); state[key] = arr; render(); }
+}
+async function saveLink(k, url) {
+  state.links[k] = url;
+  if (state.db) { await state.db.doc("settings/links").set({ ...pickLinks() }); }
+  else lsSet("sp-links", pickLinks());
+}
+function pickLinks() { const o = {}; for (const k of Object.keys(DEFAULT_LINKS)) if (state.links[k]) o[k] = state.links[k]; return o; }
+const canDelete = (item) => state.canEdit || !state.shared || (state.me && item.authorId === state.me);
+const authorName = (item) => (!state.shared ? "" : state.names[item.authorId] || item.authorName || "A colleague");
+
+async function resolveNames() {
+  if (!state.user) return;
+  const ids = [...new Set([...state.notices, ...state.events, ...state.opps, ...state.pld, ...state.fb, ...state.enr, ...state.prac].map((x) => x.authorId).filter(Boolean))];
+  const missing = ids.filter((id) => !(id in state.names));
+  if (!missing.length) return;
+  try { const ps = await state.user.profiles(missing); for (const id of missing) state.names[id] = (ps && ps[id] && ps[id].name) || ""; render(); } catch {}
+}
+
+/* ---------- routing ---------- */
+const route = () => { const h = (location.hash || "").slice(1); return h === "feedback" || DEST.some((d) => d.id === h && d.page) ? h : "home"; };
+window.addEventListener("hashchange", () => { render(); window.scrollTo(0, 0); });
+
+/* ---------- rendering ---------- */
+function tileHTML(d) {
+  const url = d.link ? safeUrl(state.links[d.link]) : "";
+  const tail = d.link ? (url ? svg("ext", "ext") : '<span class="badge-unset">link not set</span>') : "";
+  const attrs = d.page ? `href="#${d.id}"` : url ? `href="${esc(url)}" target="_blank" rel="noopener"` : `href="#home" data-unset="${d.link}"`;
+  return `<a class="el ${d.cat}" ${attrs} aria-label="${esc(d.name)}${d.link && !url ? " (link not set yet)" : ""}">
+    <span class="el-top"><span>${d.n}</span>${tail}</span>
+    <span class="el-sym">${d.sym}</span>
+    <span><span class="el-name">${esc(d.name)}</span><span class="el-desc" style="display:block">${esc(d.desc)}</span></span>
+  </a>`;
+}
+
+const PRESETS = [
+  { id: "junior", name: "Junior Science", hide: ["biology", "chemistry", "physics"] },
+  { id: "biology", name: "Biology", hide: ["chemistry", "physics"] },
+  { id: "chemistry", name: "Chemistry", hide: ["biology", "physics"] },
+  { id: "physics", name: "Physics", hide: ["biology", "chemistry"] },
+];
+function setHidden(arr) { state.hidden = [...new Set(arr)].filter((id) => DEST.some((d) => d.id === id)); lsSet("sp-hidden", state.hidden); render(); }
+function customiseHTML() {
+  const hidden = new Set(state.hidden);
+  if (!state.customising) {
+    const shown = DEST.filter((d) => !hidden.has(d.id));
+    return `<nav class="table" aria-label="Science Hub destinations">${shown.map(tileHTML).join("")}</nav>
+      ${hidden.size ? `<p class="hidden-note">${hidden.size} tile${hidden.size > 1 ? "s" : ""} hidden on this device · <button data-customise="on">Change</button> · <button data-showall>Show all</button></p>` : ""}`;
+  }
+  return `<div class="custom-bar" role="group" aria-label="Customise tiles">
+      <strong>Untick the tiles you don't need.</strong>
+      <span>Quick set, I teach:</span>
+      ${PRESETS.map((p) => `<button class="chip" data-preset="${p.id}">${p.name}</button>`).join("")}
+      <span class="spacer"></span>
+      <button class="btn ghost small" data-showall>Show all</button>
+      <button class="btn primary small" data-customise="off">Done</button>
+    </div>
+    <nav class="table customising" aria-label="Choose tiles to show">${DEST.map((d) => `<div class="el-wrap ${hidden.has(d.id) ? "off" : ""}">
+      <label class="el-toggle"><input type="checkbox" data-tilehide="${d.id}" ${hidden.has(d.id) ? "" : "checked"}> ${hidden.has(d.id) ? "Hidden" : "Shown"}</label>
+      ${tileHTML(d)}</div>`).join("")}</nav>
+    <p class="hidden-note">Your choice is saved in this browser only, so it won't change what other staff see. Hidden pages are still reachable from search.</p>`;
+}
+
+function renderHome() {
+  const extEdit = state.editing ? `<div class="panel" id="linksPanel" style="margin-top:16px"><div class="panel-head"><h2>Staff tool links</h2></div><div class="cards">${
+    DEST.filter((d) => d.link).map((d) => `<label class="link-edit">${esc(d.name)}<input data-link="${d.link}" value="${esc(state.links[d.link] || "")}" placeholder="https://…"></label>`).join("")}</div></div>` : "";
+  const staffPanel = state.fbMode && state.canEdit && state.staffOpen ? `<div class="panel" id="staffPanel" style="margin-bottom:24px"><div class="panel-head"><h2>Staff access: who can sign in</h2><button class="btn small" data-staffclose>Close</button></div>
+    <p style="margin:0;color:var(--muted)">Only these Science staff can see and use the hub. Students and other staff are refused even though they share the school domain.</p>
+    <ul class="staff-list">${state.staffList.map((e) => `<li>${esc(e)} <button class="btn ghost small" data-unstaff="${esc(e)}" aria-label="Remove ${esc(e)}">Remove</button></li>`).join("") || "<li>No staff added yet</li>"}</ul>
+    <form class="add" id="staffForm" style="margin:0" novalidate><div class="row"><label>Add staff emails (one, or paste a whole list)<textarea id="st-email" rows="3" placeholder="name@${STAFF_DOMAIN}, or paste a list copied from an email" required></textarea></label></div>
+    <div class="form-error" id="staffForm-err" ${state.staffMsg ? "" : "hidden"}>${esc(state.staffMsg || "")}</div><div class="form-actions"><button class="btn primary small">Add to staff list</button></div></form>
+    <h3 style="margin:22px 0 6px">Calendar data</h3>
+    <p style="margin:0 0 10px;color:var(--muted)">${state.schoolSync ? `Loaded, last updated ${fmtAgo(state.schoolSync)}.` : "No calendar loaded yet."} Upload the calendar file Claude sends you to update This week / Next week for all staff.</p>
+    <label class="btn small" style="cursor:pointer">Upload calendar file<input type="file" id="cal-file" accept=".json,application/json" hidden></label>
+    ${state.calMsg ? `<p style="margin:8px 0 0">${esc(state.calMsg)}</p>` : ""}</div>` : "";
+  return `${staffPanel}
+  <section class="panel" id="noticeboard" aria-labelledby="nb-h" style="margin-bottom:40px">${noticeboardHTML()}</section>
+  <div class="section-head">
+    <div><div class="label">Kia ora · Science Faculty</div><h2>Where do you want to go?</h2></div>
+    <div class="legend" aria-label="Tile colours">
+      <span><i style="border-color:var(--tile-subject-edge);background:var(--tile-subject)"></i>Teaching</span>
+      <span><i style="border-color:var(--tile-staff-edge);background:var(--tile-staff)"></i>Staff tools &amp; PLD</span>
+      <span><i style="border-color:var(--tile-school-edge);background:var(--tile-school)"></i>Across school</span>
+      <span>Press a tile's number or letter to jump there</span>
+      ${state.customising ? "" : `<button class="btn ghost small" data-customise="on">Customise tiles</button>`}
+    </div>
+  </div>
+  ${customiseHTML()}
+  ${extEdit}`;
+}
+
+function storageNote() {
+  if (state.fbMode) return state.me ? "" : `<div class="storage-note">${state.authError ? esc(state.authError) : "Sign in with your St Peter's Google account (top right) to see and add posts."}</div>`;
+  if (state.shared) return "";
+  return state.ready ? `<div class="storage-note">Items you add on this version of the hub are saved in this browser only, so other staff won't see them.</div>` : "";
+}
+
+function noticeboardHTML() {
+  const f = state.noticeFilter;
+  const list = state.notices
+    .filter((n) => !n.expires || n.expires >= isoDay(new Date()))
+    .filter((n) => f === "all" || n.category === f)
+    .sort((a, b) => (b.category === "urgent") - (a.category === "urgent") || b.createdAt - a.createdAt);
+  const form = state.forms.notice ? `
+    <form class="add" id="noticeForm">
+      <label>Title<input id="n-title" name="title" maxlength="120" required placeholder="e.g. Lab 3 fume cupboard out of action"></label>
+      <label>Notice<textarea id="n-body" name="body" maxlength="1500" placeholder="Details staff need to know"></textarea></label>
+      <div class="row">
+        <label>Category<select id="n-cat" name="category">${NOTICE_CATS.map((c) => `<option value="${c.id}">${c.name}</option>`).join("")}</select></label>
+        <label>Remove after (optional)<input id="n-exp" name="expires" type="date"></label>
+      </div>
+      <div class="form-error" id="n-err" hidden></div>
+      <div class="form-actions"><button type="button" class="btn ghost" data-cancel="notice">Cancel</button><button class="btn primary">Post notice</button></div>
+    </form>` : "";
+  const items = list.length ? list.map((n) => {
+    const cat = NOTICE_CATS.find((c) => c.id === n.category) || NOTICE_CATS[0];
+    const who = authorName(n);
+    return `<article class="notice cat-${cat.id}"><span class="stripe"></span><div>
+      <h3>${esc(n.title)}</h3>${n.body ? `<p>${esc(n.body)}</p>` : ""}
+      <div class="notice-meta"><span class="tag ${cat.id === "urgent" ? "urgent" : ""}">${cat.name}</span>
+      <span>${who ? esc(who) + " · " : ""}${fmtAgo(n.createdAt)}</span>
+      ${n.expires ? `<span>until ${fmtDay(n.expires)}</span>` : ""}
+      ${canDelete(n) ? `<button class="btn ghost small" data-del="notices" data-id="${esc(n.id)}">Remove</button>` : ""}</div>
+    </div></article>`;
+  }).join("") : `<div class="empty"><strong>${f === "all" ? "No notices yet" : "Nothing in this category"}</strong>Post the first one with <b>Add notice</b>. Notices can remove themselves after a date you choose.</div>`;
+  return `<div class="panel-head"><h2 id="nb-h">Science noticeboard</h2>${state.forms.notice ? "" : `<button class="btn primary small" data-open="notice">+ Add notice</button>`}</div>
+    ${storageNote()}${form}
+    <div class="filters" role="group" aria-label="Filter notices">${[{ id: "all", name: "All" }, ...NOTICE_CATS].map((c) => `<button class="chip" data-nfilter="${c.id}" aria-pressed="${f === c.id}">${c.name}</button>`).join("")}</div>
+    ${items}`;
+}
+
+function weekRange(which) {
+  const off = which === "next" ? 1 : which === "this" ? 0 : +which || 0;
+  const mon = mondayOf(new Date()); mon.setDate(mon.getDate() + 7 * off);
+  return [...Array(7)].map((_, i) => { const d = new Date(mon); d.setDate(mon.getDate() + i); return isoDay(d); });
+}
+/* School calendars: a scheduled sync copies St Peter's public Google Calendars into the
+   schoolEvents collection (one doc per month), because the page cannot fetch Google directly. */
+const SCHOOL_CAL_KEYS = [
+  { id: "meetings", name: "Science meetings", color: "#0e7c86" },
+  { id: "core", name: "Core Activities", color: "#cf082b" },
+  { id: "curriculum", name: "Curriculum", color: "#2f7d5b" },
+  { id: "cultural", name: "Cultural", color: "#8a4fb5" },
+  { id: "sports", name: "Sports", color: "#d07a12" },
+  { id: "staff", name: "Staff", color: "#5b6470" },
+  { id: "science", name: "Science (added here)", color: "#3d7fa0" },
+];
+function setSchool(docs) {
+  const all = []; let sync = 0;
+  for (const d of docs || []) { if (Array.isArray(d.events)) all.push(...d.events.filter((e) => e && typeof e.s === "string" && typeof e.t === "string")); sync = Math.max(sync, +d.updatedAt || 0); }
+  state.school = all; state.schoolSync = sync; render();
+}
+const onDay = (e, day) => e.s === day || (e.e && e.s <= day && e.e >= day);
+const calShown = (e) => e.c !== "terms" && !state.calOff.includes(e.c) && SCHOOL_CAL_KEYS.some((k) => k.id === e.c);
+function schoolOn(day) { return state.school.filter((e) => calShown(e) && !e.e && onDay(e, day)); }
+function ongoingHTML(days) {
+  const list = state.school.filter((e) => calShown(e) && e.e && e.s <= days[days.length - 1] && e.e >= days[0]);
+  if (!list.length) return "";
+  return `<div class="ongoing"><div class="label">Running this week</div>${list.map((e) => { const k = SCHOOL_CAL_KEYS.find((x) => x.id === e.c);
+    return `<div class="ev school-ev" style="--cal:${k.color}"><div class="ev-title">${esc(e.t)}</div><div class="ev-meta"><span>${fmtDay(e.s)} – ${fmtDay(e.e)}</span>${e.note ? `<span>${esc(e.note)}</span>` : ""}${e.loc ? `<span>${esc(e.loc)}</span>` : ""}<span class="cal-tag">${esc(k.name)}</span></div></div>`; }).join("")}</div>`;
+}
+function termLabel(days) { const t = state.school.find((e) => e.c === "terms" && /^Term\s*\d/i.test(e.t) && days.slice(0, 5).some((d) => onDay(e, d))); return t ? t.t.replace(/\s*-\s*/, " · ") : ""; }
+function dayLabel(day) { const t = state.school.find((e) => e.c === "terms" && e.s === day && /^Day\s*\d+$/i.test(e.t)); return t ? t.t : ""; }
+function schoolEvHTML(e) {
+  const k = SCHOOL_CAL_KEYS.find((x) => x.id === e.c);
+  return `<div class="ev school-ev" style="--cal:${k.color}"><div class="ev-title">${esc(e.t)}</div><div class="ev-meta">${e.tm ? `<span>${esc(e.tm)}</span>` : e.note ? `<span>${esc(e.note)}</span>` : e.e ? `<span>until ${fmtDay(e.e)}</span>` : `<span>All day</span>`}${e.loc ? `<span>${esc(e.loc)}</span>` : ""}<span class="cal-tag">${esc(k.name)}</span></div></div>`;
+}
+function weekOffsetOf(day) { return Math.round((mondayOf(parseDay(day)) - mondayOf(new Date())) / (7 * 864e5)); }
+function weekLabel(off) { return off === 0 ? "this week" : off === 1 ? "next week" : off === -1 ? "last week" : off > 1 ? `in ${off} weeks` : `${-off} weeks ago`; }
+function weekPanelHTML(compact) {
+  const off = state.weekOff;
+  const days = weekRange(off);
+  const shown = compact ? days.slice(0, 5) : days;
+  const today = isoDay(new Date());
+  const form = state.forms.event ? eventFormHTML() : "";
+  const rows = shown.map((day) => {
+    const evs = state.calOff.includes("science") ? [] : state.events.filter((e) => e.date === day).sort((a, b) => String(a.time || "").localeCompare(String(b.time || "")));
+    const sch = schoolOn(day);
+    if (compact && !evs.length && !sch.length) return "";
+    const d = parseDay(day), dl = dayLabel(day);
+    return `<div class="day ${day === today ? "today" : ""}"><div class="day-date">${DAYS[d.getDay()]}<b>${d.getDate()}</b>${MONTHS[d.getMonth()]}${dl ? `<span class="day-cycle">${esc(dl)}</span>` : ""}</div><div>${
+      evs.length || sch.length ? evs.map((e) => `<div class="ev sci-ev"><div class="ev-title">${esc(e.title)}</div><div class="ev-meta">${e.time ? `<span>${esc(e.time)}</span>` : ""}${e.where ? `<span>${esc(e.where)}</span>` : ""}${e.who ? `<span class="tag">${esc(e.who)}</span>` : ""}${canDelete(e) ? `<button class="btn ghost small" data-del="events" data-id="${esc(e.id)}">Remove</button>` : ""}</div>${e.notes ? `<div class="ev-meta">${esc(e.notes)}</div>` : ""}</div>`).join("") + sch.map(schoolEvHTML).join("")
+      : `<div class="day-empty">Nothing listed</div>`}</div></div>`;
+  }).join("");
+  const ongoing = ongoingHTML(shown);
+  const any = shown.some((day) => (!state.calOff.includes("science") && state.events.some((e) => e.date === day)) || schoolOn(day).length);
+  const term = termLabel(days);
+  const body = compact && !any ? `<div class="empty"><strong>Nothing listed ${off === 0 || off === 1 || off === -1 ? "for " : ""}${weekLabel(off)}</strong>Nothing on the school calendars for these days. Add Science events, such as trips, assessments or lab bookings, so everyone can see them.</div>` : rows;
+  return `<div class="panel-head"><h2 id="wk-h">${compact ? `<a href="#week" style="text-decoration:none">This week / Next week</a>` : "Across school"}</h2>
+      <div class="week-nav"><button class="wk-step" data-wkstep="-1" aria-label="Previous week">‹</button><div class="week-tabs" role="tablist"><button role="tab" data-week="0" aria-selected="${off === 0}">This week</button><button role="tab" data-week="1" aria-selected="${off === 1}">Next week</button></div><button class="wk-step" data-wkstep="1" aria-label="Skip ahead a week">›</button></div></div>
+    <div class="range wk-range"><span>${term ? `<b class="term">${esc(term)}</b> · ` : ""}${fmtDay(days[0])} – ${fmtDay(days[6])}${off > 1 || off < 0 ? ` · <b>${weekLabel(off)}</b>` : ""}</span>
+      <span class="wk-jump">${off !== 0 ? `<button class="linkish" data-week="0">Back to this week</button>` : ""}<label>Jump to <input type="date" id="wk-jump" value="${days[0]}"></label></span></div>
+    <div class="cal-keys" role="group" aria-label="Show calendars">${SCHOOL_CAL_KEYS.map((k) => `<button class="cal-key" style="--cal:${k.color}" data-calkey="${k.id}" aria-pressed="${!state.calOff.includes(k.id)}">${esc(k.name)}</button>`).join("")}</div>
+    ${upcomingHTML(days[6])}
+    ${compact ? "" : storageNote()}${form}
+    ${ongoing}<div>${ongoing && compact && !any ? "" : body}</div>
+    <div class="sync-note">${state.schoolSync ? `St Peter's calendars last synced ${fmtAgo(state.schoolSync)}. Changes made in Google Calendar show here after the next daily sync.` : "School calendar events will appear here once the first sync has run."}</div>
+    <div class="form-actions" style="margin-top:12px">${compact ? `<a class="btn small" href="#week">Full week</a>` : ""}${state.forms.event ? "" : `<button class="btn primary small" data-open="event">+ Add event</button>`}</div>`;
+}
+function upcomingHTML(after) {
+  const later = state.events.filter((e) => e.date > after).sort((a, b) => a.date.localeCompare(b.date));
+  if (!later.length) return "";
+  const next = later.slice(0, 3).map((e) => `<button class="linkish" data-week="${weekOffsetOf(e.date)}">${fmtDay(e.date)}: ${esc(e.title)}</button>`).join(" · ");
+  return `<div class="wk-later"><span>Coming up later (${later.length}):</span> ${next}</div>`;
+}
+function eventFormHTML() {
+  const def = weekRange(state.weekOff)[0] < isoDay(new Date()) ? isoDay(new Date()) : weekRange(state.weekOff)[0];
+  return `<form class="add" id="eventForm">
+    <label>What's happening<input id="e-title" maxlength="120" required placeholder="e.g. Year 9 vaccination day"></label>
+    <div class="row">
+      <label>Date<input id="e-date" type="date" required value="${def}"></label>
+      <label>Time (optional)<input id="e-time" maxlength="30" placeholder="e.g. P3–4 or 11:30am"></label>
+    </div>
+    <div class="row">
+      <label>Where (optional)<input id="e-where" maxlength="60" placeholder="e.g. Hall, Lab 2"></label>
+      <label>Who it affects<select id="e-who"><option>Whole school</option><option>Science</option><option>Junior</option><option>Senior</option><option>Boarding</option><option>Staff</option></select></label>
+    </div>
+    <label>Notes (optional)<input id="e-notes" maxlength="200" placeholder="e.g. Students out of class periods 3–4"></label>
+    <div class="form-error" id="e-err" hidden></div>
+    <div class="form-actions"><button type="button" class="btn ghost" data-cancel="event">Cancel</button><button class="btn primary">Add event</button></div>
+  </form>`;
+}
+
+function heroHTML(d) {
+  return `<div class="crumbs"><a href="#home">Science Hub</a><span aria-hidden="true">›</span><span>${esc(d.name)}</span></div>
+  <div class="page-hero ${d.cat}">
+    <div class="big-sym"><span class="n">${d.n}</span><span class="s">${d.sym}</span><span class="m">${d.cat === "subject" ? "Teaching" : d.cat === "staff" ? "Staff" : "School"}</span></div>
+    <div style="min-width:0"><h1>${esc(d.name)}</h1><p>${esc(d.blurb)}</p></div>
+  </div>`;
+}
+
+function renderSubject(d) {
+  const cards = SUBJECT_TILES.filter((t) => t.key !== "student" || d.id === "junior").map((t) => {
+    const k = `${d.id}.${t.key}`; const url = safeUrl(state.links[k]);
+    const inner = `<span class="ic">${svg(t.key)}</span><h3>${t.name}</h3><p>${t.desc}</p>`;
+    if (!url && !state.editing && t.key === "calendar") return `<button class="card jump" data-jump="${d.id === "junior" ? "years" : "courses"}">${inner}<span class="go">${d.id === "junior" ? "Course calendars for Years 7–10" : "Calendars for each course"} ${svg("arrow", "ext")}</span></button>`;
+    if (state.editing) return `<div class="card">${inner}<label class="link-edit">Link<input data-link="${k}" value="${esc(state.links[k] || "")}" placeholder="https://…"></label></div>`;
+    return url ? `<a class="card" href="${esc(url)}" target="_blank" rel="noopener">${inner}<span class="go">Open ${svg("ext", "ext")}</span></a>`
+      : `<div class="card unset" data-unset="${k}">${inner}<span class="go">Link not set yet</span></div>`;
+  }).join("");
+  return heroHTML(d) + `<div class="cards">${cards}</div>` + (d.id === "junior" ? juniorExtras() : seniorExtras(d));
+}
+function seniorExtras(d) {
+  const S = SENIOR[d.id]; if (!S) return "";
+  const row = (label, url, kind) => url ? `<a class="ylink" href="${url}" target="_blank" rel="noopener">${label} <small>${kind}</small></a>` : "";
+  const kindOf = (u) => u.includes("/folders/") ? "Folder" : u.includes("spreadsheets") ? "Sheet" : "Doc";
+  const courses = S.courses.map((c) => `<article class="year course">
+    <div class="year-head"><span>${esc(c.tag)}</span><h3>${esc(c.name)}</h3></div>
+    ${c.note ? `<p class="course-note">${esc(c.note)}</p>` : ""}
+    <div class="ylinks">${row("Course outline", c.outline, "Doc")}${row("Course overview", c.overview, "Doc")}${row("Course calendar", c.calendar, "Doc")}${row("Course resources", c.folder, "Folder")}</div>
+  </article>`).join("");
+  return `<h2 class="subhead" id="courses">Courses</h2><div class="years">${courses}</div>
+    <h2 class="subhead">Department documents</h2><section class="panel">${listItems(null, S.docs, "")}</section>`;
+}
+function juniorExtras() {
+  const ext = svg("ext", "ext");
+  const years = JUNIOR.years.map((Y) => `<article class="year" id="year-${Y.y}">
+    <div class="year-head"><h3>Year ${Y.y}</h3><span>${Y.units.length} units</span></div>
+    <div class="ylinks">
+      <a class="ylink" href="${Y.outline}" target="_blank" rel="noopener">Course outline <small>Doc</small></a>
+      <a class="ylink" href="${Y.calendar}" target="_blank" rel="noopener">Course calendar <small>Doc</small></a>
+      <a class="ylink" href="${Y.journey}" target="_blank" rel="noopener">Learning journey <small>PDF</small></a>
+      <a class="ylink" href="${Y.folder}" target="_blank" rel="noopener">All Year ${Y.y} resources <small>Folder</small></a>
+    </div>
+    <details class="units"><summary>Unit resources and feedback</summary><ol>${Y.units.map(([n, name, id]) => { const c = state.fb.filter((f) => f.unit === n).length; return `<li><a href="${gFolder(id)}" target="_blank" rel="noopener"><b>${n}</b><span>${esc(name)}</span></a><button class="fb-count" data-fbunit="${n}" title="Feedback for unit ${n}">${c ? c + " feedback" : "+ feedback"}</button></li>`; }).join("")}</ol></details>
+  </article>`).join("");
+  return `<section class="panel" style="margin-top:28px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap"><div style="min-width:0"><h2 style="font-size:22px">Unit feedback</h2><p style="margin:4px 0 0;color:var(--muted);max-width:62ch">After each unit, record what went well (WWW) and even better if (EBI) for each Learning Focus and the assessments. Everyone in the department can read it.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="#feedback">Read feedback (${state.fb.length})</a><button class="btn primary" data-fbnew="1">+ Give feedback</button></div></section>
+    <h2 class="subhead" id="years">Year groups</h2><div class="years">${years}</div>
+    <h2 class="subhead">Curriculum and planning documents</h2>
+    <section class="panel">${listItems(null, JUNIOR.planning, "")}</section>`;
+}
+
+function listItems(key, items, empty) {
+  if (!items.length) return `<div class="empty">${empty}</div>`;
+  return `<div class="list">${items.map((x) => { const u = safeUrl(x.url); return `<div class="item"><div style="min-width:0">
+    <h3>${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(x.title)}</a>` : esc(x.title)}</h3>
+    ${x.desc ? `<p>${esc(x.desc)}</p>` : ""}
+    <div class="meta">${[x.subject, x.years, x.when].filter(Boolean).map((m) => `<span class="tag">${esc(m)}</span>`).join("")}${x.closes ? `<span class="closing">Closes ${fmtDay(x.closes)}</span>` : ""}${x.authorId && authorName(x) ? `<span>Added by ${esc(authorName(x))}</span>` : ""}</div></div>
+    <div>${key && x.id && canDelete(x) ? `<button class="btn ghost small" data-del="${key}" data-id="${esc(x.id)}">Remove</button>` : u ? svg("ext", "ext") : ""}</div></div>`; }).join("")}</div>`;
+}
+function genericForm(id, fields, submit) {
+  return `<form class="add" id="${id}">${fields.map((f) => f.select
+    ? `<label>${f.label}<select id="${id}-${f.name}">${f.select.map((o) => `<option>${o}</option>`).join("")}</select></label>`
+    : `<label>${f.label}${f.area ? `<textarea id="${id}-${f.name}" maxlength="600" placeholder="${f.ph || ""}"></textarea>` : `<input id="${id}-${f.name}" type="${f.type || "text"}" maxlength="${f.max || 200}" ${f.req ? "required" : ""} placeholder="${f.ph || ""}">`}</label>`).join("")}
+    <div class="form-error" id="${id}-err" hidden></div>
+    <div class="form-actions"><button type="button" class="btn ghost" data-cancel="${id}">Cancel</button><button class="btn primary">${submit}</button></div></form>`;
+}
+
+function renderPLD(d) {
+  const mine = state.pld.slice().sort((a, b) => b.createdAt - a.createdAt);
+  const internal = mine.filter((x) => x.kind !== "External course");
+  const external = mine.filter((x) => x.kind === "External course");
+  const form = state.forms.pldForm ? genericForm("pldForm", [
+    { name: "title", label: "Title", req: true, ph: "e.g. Term 4 PLD: Structured literacy in science – slides" },
+    { name: "url", label: "Link (https://…)", type: "url", ph: "https://" },
+    { name: "kind", label: "Type", select: ["From our latest PLD", "External course"] },
+    { name: "when", label: "Date or term (optional)", ph: "e.g. Term 1 2027, 14 Feb" },
+    { name: "desc", label: "Short description (optional)", area: true },
+  ], "Add to PLD") : "";
+  return heroHTML(d) + `${storageNote()}<div class="two">
+    <section class="panel"><div class="panel-head"><h2>From our latest PLD</h2>${state.forms.pldForm ? "" : `<button class="btn primary small" data-open="pldForm">+ Add resource</button>`}</div>${form}
+      ${listItems(null, [{ ...PLD_2026.sessions[0], desc: "Most recent session. Slides and resources are in this folder.", when: "Latest · " + PLD_2026.sessions[0].when }], "")}
+      ${internal.length ? `<div class="label" style="margin:16px 0 6px">Shared by staff</div>${listItems("pld", internal, "")}` : ""}
+      <div class="label" style="margin:16px 0 6px">All 2026 sessions</div>
+      ${listItems(null, PLD_2026.sessions.slice(1), "")}
+      <p style="margin:12px 0 0"><a class="btn small" href="${PLD_2026.folder}" target="_blank" rel="noopener">Open the PLD 2026 folder ${svg("ext", "ext")}</a></p></section>
+    <section class="panel"><div class="panel-head"><h2>External PLD on offer</h2></div>
+      ${external.length ? `<div class="label" style="margin-bottom:6px">Shared by staff</div>${listItems("pld", external, "")}<div class="label" style="margin:16px 0 6px">Providers</div>` : ""}
+      ${listItems(null, PLD_PROVIDERS, "")}</section></div>`;
+}
+
+const blobUrl = (id) => (state.fbMode ? (/^[\w-]{10,100}$/.test(String(id)) ? fbPhotos.src(String(id)) : "") : /^[0-9a-f]{32}$/.test(String(id)) ? "/_blob/" + id : "");
+function carouselHTML(slides, { big = false, auto = false, label = "Photos" } = {}) {
+  const n = slides.length;
+  return `<div class="car ${big ? "big" : ""}" ${auto && n > 1 ? 'data-auto="1"' : ""} role="region" aria-roledescription="carousel" aria-label="${esc(label)}">
+    <div class="car-track" tabindex="0">${slides.map((sl, i) => `<figure class="car-slide" aria-label="${i + 1} of ${n}"><img src="${sl.src}" alt="${esc(sl.alt || sl.caption || "Enrichment photo")}" loading="${i ? "lazy" : "eager"}">${sl.caption ? `<figcaption><b>${esc(sl.caption)}</b>${sl.sub ? `<span>${esc(sl.sub)}</span>` : ""}</figcaption>` : ""}</figure>`).join("")}</div>
+    ${n > 1 ? `<button class="car-btn prev" data-car="-1" aria-label="Previous photo">‹</button><button class="car-btn next" data-car="1" aria-label="Next photo">›</button>
+    <div class="car-dots">${slides.map((_, i) => `<button data-car-dot="${i}" aria-label="Photo ${i + 1}" aria-current="${i === 0}"></button>`).join("")}</div>` : ""}
+  </div>`;
+}
+const ENR_SUBJECTS = ["General science", "Junior science", "Biology", "Chemistry", "Physics", "Earth & space"];
+function enrFormHTML() {
+  const canUpload = !!state.assets;
+  const note = canUpload ? "Up to 8 photos. Large photos are resized before upload. Only share photos of students who have photo consent."
+    : state.shared ? "Photo uploads aren't available on your account. You can still post the details." : "Photo uploads work once you open the published hub.";
+  return `<form class="add" id="enrForm">
+    <label>What's happening<input id="enr-title" maxlength="120" required placeholder="e.g. Year 9 rocket launch day"></label>
+    <label>Details<textarea id="enr-desc" maxlength="1500" placeholder="Who took part, what they did, results or next steps"></textarea></label>
+    <div class="row">
+      <label>Subject<select id="enr-subject">${ENR_SUBJECTS.map((x) => `<option>${x}</option>`).join("")}</select></label>
+      <label>Year levels (optional)<input id="enr-years" maxlength="40" placeholder="e.g. Years 9–10"></label>
+      <label>Date<input id="enr-date" type="date" value="${isoDay(new Date())}"></label>
+    </div>
+    <label>Link (optional)<input id="enr-url" type="url" maxlength="300" placeholder="https://"></label>
+    <label>Photos <span class="upload-note">${note}</span>${canUpload ? `<input id="enr-files" type="file" accept="image/*" multiple>` : ""}</label>
+    ${state.pendingPreviews.length ? `<div class="thumbs">${state.pendingPreviews.map((u, i) => `<figure><img src="${u}" alt="Selected photo ${i + 1}"><button type="button" data-unpend="${i}" aria-label="Remove photo ${i + 1}">×</button></figure>`).join("")}</div>` : ""}
+    ${state.enrStatus ? `<div class="upload-note" role="status">${esc(state.enrStatus)}</div>` : ""}
+    <div class="form-error" id="enrForm-err" hidden></div>
+    <div class="form-actions"><button type="button" class="btn ghost" data-cancel="enrForm" ${state.enrStatus ? "disabled" : ""}>Cancel</button><button class="btn primary" ${state.enrStatus ? "disabled" : ""}>${state.enrStatus ? "Posting…" : "Post"}</button></div>
+  </form>`;
+}
+function renderEnrichment(d) {
+  const posts = state.enr.slice().sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")) || b.createdAt - a.createdAt);
+  const legacy = state.opps.filter((x) => x.kind === "Happening at St Peter's");
+  const opps = state.opps.filter((x) => x.kind !== "Happening at St Peter's").sort((a, b) => String(a.closes || "9999").localeCompare(String(b.closes || "9999")));
+  const slides = posts.flatMap((p) => (Array.isArray(p.photos) ? p.photos : []).map((id) => ({ src: blobUrl(id), caption: p.title, sub: [p.subject, p.years, p.date ? fmtDay(p.date) : ""].filter(Boolean).join(" · ") }))).filter((x) => x.src).slice(0, 24);
+  const hero = slides.length ? carouselHTML(slides, { big: true, auto: true, label: "Latest enrichment photos" })
+    : `<div class="car-empty">${svg("photo")}<strong>Photos from enrichment will appear here</strong><span>Post what your students are doing and add photos. The newest photos show here first.</span>${state.forms.enrForm ? "" : `<button class="btn primary small" data-open="enrForm">+ Post an activity</button>`}</div>`;
+  const oppForm = state.forms.oppForm ? genericForm("oppForm", [
+    { name: "title", label: "Title", req: true, ph: "e.g. NZ Junior Science Olympiad" },
+    { name: "url", label: "Link (optional, https://…)", type: "url", ph: "https://" },
+    { name: "subject", label: "Subject", select: ENR_SUBJECTS },
+    { name: "years", label: "Year levels (optional)", ph: "e.g. Years 9–10" },
+    { name: "closes", label: "Entries close (optional)", type: "date" },
+    { name: "desc", label: "Details (optional)", area: true },
+  ], "Add opportunity") : "";
+  const postHTML = (p) => {
+    const ph = (Array.isArray(p.photos) ? p.photos : []).map((id) => ({ src: blobUrl(id), alt: p.title })).filter((x) => x.src);
+    const u = safeUrl(p.url);
+    return `<article class="post">${ph.length ? carouselHTML(ph, { label: `Photos: ${p.title}` }) : ""}
+      <div class="post-body"><div class="meta" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--muted)">${[p.subject, p.years].filter(Boolean).map((m) => `<span class="tag">${esc(m)}</span>`).join("")}${p.date ? `<span>${fmtDay(p.date)}</span>` : ""}</div>
+        <h3>${esc(p.title)}</h3>${p.desc ? `<p>${esc(p.desc)}</p>` : ""}
+        <div class="meta" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--muted)">${u ? `<a href="${esc(u)}" target="_blank" rel="noopener" style="font-weight:600;color:var(--scarlet-ink)">More info ${svg("ext", "ext")}</a>` : ""}${authorName(p) ? `<span>Posted by ${esc(authorName(p))}</span>` : ""}${ph.length ? `<span>${ph.length} photo${ph.length > 1 ? "s" : ""}</span>` : ""}${canDelete(p) ? `<button class="btn ghost small" data-del="enr" data-id="${esc(p.id)}">Remove</button>` : ""}</div>
+      </div></article>`;
+  };
+  return heroHTML(d) + `${storageNote()}
+    <section style="margin-bottom:28px">${hero}</section>
+    <div class="two">
+    <section class="panel"><div class="panel-head"><h2>Happening now at St Peter's</h2>${state.forms.enrForm ? "" : `<button class="btn primary small" data-open="enrForm">+ Post an activity</button>`}</div>
+      ${state.forms.enrForm ? enrFormHTML() : ""}
+      ${posts.length ? `<div class="posts">${posts.map(postHTML).join("")}</div>` : `<div class="empty"><strong>No activities posted yet</strong>Share clubs, trips, science fair, competitions and student projects, with photos.</div>`}
+      ${legacy.length ? `<div class="label" style="margin:16px 0 6px">Earlier listings</div>${listItems("opps", legacy, "")}` : ""}
+    </section>
+    <section class="panel"><div class="panel-head"><h2>Opportunities across NZ</h2>${state.forms.oppForm ? "" : `<button class="btn small" data-open="oppForm">+ Add</button>`}</div>${oppForm}
+      ${opps.length ? `<div class="label" style="margin-bottom:6px">Added by staff</div>${listItems("opps", opps, "")}<div class="label" style="margin:16px 0 6px">Annual competitions</div>` : ""}
+      ${listItems(null, NZ_OPPS, "")}
+      <p class="label" style="margin-top:12px;text-transform:none;letter-spacing:0">Timings are typical. Check each organiser's site for this year's dates.</p>
+      <div class="label" style="margin:22px 0 6px">Department folders on Drive</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">${[["Science Fair", JUNIOR.scienceFair], ["Physics competitions", gFolder("1fPr6y-rAwN2D_U6fFfuoyTQmQULup160")], ["Chemistry competitions", gFolder("1mmNbRU-HFNVIs_m7gaVoUsZe7SoKMs7V")], ["Careers in Chemistry", gFolder("1K3c_p3sIEYK_JNbUGr0VAQII6JMqyWQq")]].map(([t, u]) => `<a class="btn small" href="${u}" target="_blank" rel="noopener">${t} ${svg("ext", "ext")}</a>`).join("")}</div>
+    </section></div>`;
+}
+
+async function shrinkPhoto(file) {
+  if (state.fbMode) return shrinkForDoc(file);
+  if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return file;
+  try {
+    const bmp = await createImageBitmap(file);
+    const k = Math.min(1, 1800 / Math.max(bmp.width, bmp.height));
+    if (k === 1 && file.size < 2500000) return file;
+    const c = document.createElement("canvas"); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+    const out = await new Promise((r) => c.toBlob(r, "image/jpeg", 0.85));
+    return out || file;
+  } catch { return file; }
+}
+function clearPending() { state.pendingPreviews.forEach((u) => { try { URL.revokeObjectURL(u); } catch {} }); state.pendingFiles = []; state.pendingPreviews = []; }
+
+/* St Peter's whole-school Google Calendars for 2027. Opening one adds it to your Google Calendar list. */
+const FB_PARTS = ["Learning Focus 1", "Learning Focus 2", "Learning Focus 3", "Learning Focus 4", "Learning Focus 5", "Learning Focus 6", "Learning Focus 7", "Learning Focus 8", "Low-stakes quiz", "End-point assessment", "Whole unit"];
+const ALL_UNITS = JUNIOR.years.flatMap((Y) => Y.units.map(([n, name, id]) => ({ n, name, id, y: Y.y })));
+function renderFeedback() {
+  const today = isoDay(new Date());
+  const pre = state.fbPrefill || state.fbUnit;
+  const unitOpts = (sel, withAll) => (withAll ? `<option value="">All units</option>` : "") + JUNIOR.years.filter((Y) => withAll ? (state.fbYear === "all" || String(Y.y) === state.fbYear) : true).map((Y) => `<optgroup label="Year ${Y.y}">${Y.units.map(([n, name]) => `<option value="${n}" ${sel === n ? "selected" : ""}>${n} ${esc(name)}</option>`).join("")}</optgroup>`).join("");
+  const form = state.forms.fbForm ? `<form class="add" id="fbForm">
+      <div class="row">
+        <label>Unit<select id="fb-u">${unitOpts(pre, false)}</select></label>
+        <label>Feedback on<select id="fb-p">${FB_PARTS.map((x) => `<option>${x}</option>`).join("")}</select></label>
+      </div>
+      <label>WWW – What went well<textarea id="fb-www" maxlength="1500" placeholder="e.g. The particle model card sort worked well as a starter; students could explain melting by lesson 2."></textarea></label>
+      <label>EBI – Even better if<textarea id="fb-ebi" maxlength="1500" placeholder="e.g. Lesson 5 practical needs another 15 minutes; add a worked example before the extended writing."></textarea></label>
+      <div class="form-error" id="fbForm-err" hidden></div>
+      <div class="form-actions"><button type="button" class="btn ghost" data-cancel="fbForm">Cancel</button><button class="btn primary">Post feedback</button></div>
+    </form>` : "";
+  const units = ALL_UNITS.filter((u) => (state.fbYear === "all" || String(u.y) === state.fbYear) && (!state.fbUnit || u.n === state.fbUnit));
+  const withFb = units.filter((u) => state.fb.some((f) => f.unit === u.n));
+  const blocks = withFb.map((u) => {
+    const items = state.fb.filter((f) => f.unit === u.n);
+    const parts = FB_PARTS.filter((pt) => items.some((f) => f.part === pt));
+    return `<article class="fb-unit"><div class="fb-unit-head"><div style="min-width:0"><div class="label">Year ${u.y} · <b>Unit ${u.n}</b></div><h3>${esc(u.name)}</h3></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn small" href="${gFolder(u.id)}" target="_blank" rel="noopener">Unit folder ${svg("ext", "ext")}</a><button class="btn small primary" data-fbnew="${u.n}">+ Add</button></div></div>
+      ${parts.map((pt) => `<section class="fb-part"><h4>${esc(pt)} <span class="tag">${items.filter((f) => f.part === pt).length}</span></h4>${items.filter((f) => f.part === pt).sort((a, b) => b.createdAt - a.createdAt).map((f) => `<div class="fb-entry">
+          <div class="fb-box www"><div class="label">WWW</div><p>${f.www ? esc(f.www) : "<i>—</i>"}</p></div>
+          <div class="fb-box ebi"><div class="label">EBI</div><p>${f.ebi ? esc(f.ebi) : "<i>—</i>"}</p></div>
+          <div class="fb-meta"><span>${authorName(f) ? esc(authorName(f)) + " · " : ""}${new Date(f.createdAt).toLocaleDateString("en-NZ", { day: "numeric", month: "short", year: "numeric" })}</span>${canDelete(f) ? `<button class="btn ghost small" data-del="fb" data-id="${esc(f.id)}">Remove</button>` : ""}</div>
+        </div>`).join("")}</section>`).join("")}
+    </article>`;
+  }).join("");
+  const empty = `<div class="empty"><strong>${state.fb.length ? "No feedback for this selection yet" : "No unit feedback yet"}</strong>When you finish teaching a unit, choose <b>+ Give feedback</b>, pick the unit and the Learning Focus or assessment, and add a WWW and an EBI.</div>`;
+  return `<div class="crumbs"><a href="#home">Science Hub</a><span aria-hidden="true">›</span><a href="#junior">Junior Science</a><span aria-hidden="true">›</span><span>Unit feedback</span></div>
+    <div class="page-hero subject"><div class="big-sym"><span class="n">1</span><span class="s">Fb</span><span class="m">Junior</span></div>
+      <div style="min-width:0"><h1>Unit feedback</h1><p>What went well and even better if, for each Learning Focus and assessment in every Junior Science unit. Use it when planning the unit next time.</p></div></div>
+    ${storageNote()}
+    <div class="fb-bar">
+      <label>Year<select id="fb-year">${["all", "7", "8", "9", "10"].map((y) => `<option value="${y}" ${state.fbYear === y ? "selected" : ""}>${y === "all" ? "All years" : "Year " + y}</option>`).join("")}</select></label>
+      <label style="flex:1 1 260px">Unit<select id="fb-unit">${unitOpts(state.fbUnit, true)}</select></label>
+      ${state.forms.fbForm ? "" : `<button class="btn primary" data-fbnew="${state.fbUnit || "1"}">+ Give feedback</button>`}
+    </div>
+    ${form}
+    ${blocks || empty}`;
+}
+
+const PRAC_YEARS = ["7", "8", "9", "10", "11", "12", "13"];
+const LAB_SAFETY = gFolder("12uB-S46JIJmcam-Rp4w5hdLzdFtROjyb");
+function renderPracticals(d) {
+  const ra = safeUrl(state.links.riskassess);
+  const raInner = `<span class="ic">${svg("assessments")}</span><h3>Risk assessment site</h3><p>Look up or complete the risk assessment before running a practical.</p>`;
+  const raCard = state.editing ? `<div class="card">${raInner}<label class="link-edit">Link<input data-link="riskassess" value="${esc(state.links.riskassess || "")}" placeholder="https://…"></label></div>`
+    : ra ? `<a class="card" href="${esc(ra)}" target="_blank" rel="noopener">${raInner}<span class="go">Open ${svg("ext", "ext")}</span></a>` : `<div class="card unset" data-unset="riskassess">${raInner}<span class="go">Link not set yet</span></div>`;
+  const y = state.pracYear;
+  const counts = Object.fromEntries(PRAC_YEARS.map((k) => [k, state.prac.filter((x) => x.year === k).length]));
+  const isJunior = (k) => ["7", "8", "9", "10"].includes(k);
+  const yearUnits = (k) => ALL_UNITS.filter((u) => String(u.y) === k);
+  const pu = isJunior(y) ? state.pracUnit : "";
+  const list = state.prac.filter((x) => (y === "all" || x.year === y) && (!pu || x.unit === pu)).sort((a, b) => b.createdAt - a.createdAt);
+  const fy = state.pracFormYear || (y === "all" ? "9" : y);
+  const unitField = isJunior(fy)
+    ? `<label>Unit<select id="pr-unit"><option value="">Not linked to a unit</option>${yearUnits(fy).map((u) => `<option value="${u.n}" ${u.n === pu ? "selected" : ""}>${u.n} ${esc(u.name)}</option>`).join("")}</select></label>`
+    : `<label>Course or topic (optional)<input id="pr-topic" maxlength="80" placeholder="e.g. Level 2 Chemistry: rates of reaction"></label>`;
+  const unitFilter = isJunior(y) ? `<div class="fb-bar" style="margin-top:-4px"><label style="flex:1 1 280px">Unit in Year ${y}<select id="prac-unit-filter"><option value="">All Year ${y} units (${counts[y]})</option>${yearUnits(y).map((u) => { const c = state.prac.filter((x) => x.unit === u.n).length; return `<option value="${u.n}" ${u.n === pu ? "selected" : ""}>${u.n} ${esc(u.name)}${c ? ` (${c})` : ""}</option>`; }).join("")}</select></label></div>` : "";
+  const form = state.forms.pracForm ? `<form class="add" id="pracForm">
+      <label>Practical<input id="pr-title" maxlength="120" required placeholder="e.g. Elephant toothpaste: catalysts and rate"></label>
+      <div class="row">
+        <label>Year group<select id="pr-year">${PRAC_YEARS.map((k) => `<option value="${k}" ${k === fy ? "selected" : ""}>Year ${k}</option>`).join("")}</select></label>
+        ${unitField}
+        <label>Subject<select id="pr-subject">${ENR_SUBJECTS.map((x) => `<option>${x}</option>`).join("")}</select></label>
+      </div>
+      <label>What students do<textarea id="pr-desc" maxlength="1500" placeholder="Steps, timing, what worked well and any tips"></textarea></label>
+      <label>Equipment (optional)<textarea id="pr-equip" maxlength="600" placeholder="e.g. 30% hydrogen peroxide, potassium iodide, measuring cylinders, trays"></textarea></label>
+      <label>Safety notes (optional)<textarea id="pr-safety" maxlength="600" placeholder="e.g. Teacher demo only; goggles and gloves; risk assessment completed"></textarea></label>
+      <label>Link to worksheet or video (optional)<input id="pr-url" type="url" maxlength="300" placeholder="https://"></label>
+      <div class="form-error" id="pracForm-err" hidden></div>
+      <div class="form-actions"><button type="button" class="btn ghost" data-cancel="pracForm">Cancel</button><button class="btn primary">Share practical</button></div>
+    </form>` : "";
+  const ideas = list.map((x) => { const u = safeUrl(x.url); return `<article class="idea ${+x.year >= 11 ? "senior" : ""}">
+      <div class="meta"><span class="tag">Year ${esc(x.year)}</span>${x.subject ? `<span>${esc(x.subject)}</span>` : ""}</div>
+      <h3>${esc(x.title)}</h3>${x.unit ? (() => { const u = ALL_UNITS.find((v) => v.n === x.unit); return `<div class="meta"><button class="fb-count" data-punit="${esc(x.unit)}" data-pyr="${esc(x.year)}" title="Show all practicals for this unit">Unit ${esc(x.unit)}${u ? " · " + esc(u.name) : ""}</button></div>`; })() : x.topic ? `<div class="meta">${esc(x.topic)}</div>` : ""}
+      ${x.desc ? `<p>${esc(x.desc)}</p>` : ""}
+      ${x.equip ? `<div class="sub">Equipment</div><p>${esc(x.equip)}</p>` : ""}
+      ${x.safety ? `<div class="safety"><b>Safety:</b> ${esc(x.safety)}</div>` : ""}
+      <div class="meta">${u ? `<a href="${esc(u)}" target="_blank" rel="noopener" style="font-weight:600;color:var(--scarlet-ink)">Worksheet / link ${svg("ext", "ext")}</a>` : ""}${authorName(x) ? `<span>Shared by ${esc(authorName(x))}</span>` : ""}${canDelete(x) ? `<button class="btn ghost small" data-del="prac" data-id="${esc(x.id)}">Remove</button>` : ""}</div>
+    </article>`; }).join("");
+  return heroHTML(d) + `<div class="cards">${raCard}
+      <a class="card" href="${LAB_SAFETY}" target="_blank" rel="noopener"><span class="ic">${svg("resources")}</span><h3>Lab safety documents</h3><p>Lab rules, safety procedures and documents on the department Drive.</p><span class="go">Open ${svg("ext", "ext")}</span></a>
+      <button class="card jump" data-open="pracForm"><span class="ic">${svg("sequence")}</span><h3>Share a practical</h3><p>Add a practical that worked well so others can use it with their classes.</p><span class="go">Add to the board ${svg("arrow", "ext")}</span></button>
+    </div>
+    <h2 class="subhead" id="board">Practical ideas board</h2>
+    ${storageNote()}
+    <div class="filters" role="group" aria-label="Filter by year group"><button class="chip" data-pyear="all" aria-pressed="${y === "all"}">All (${state.prac.length})</button>${PRAC_YEARS.map((k) => `<button class="chip" data-pyear="${k}" aria-pressed="${y === k}">Year ${k}${counts[k] ? ` (${counts[k]})` : ""}</button>`).join("")}</div>
+    ${unitFilter}
+    ${form}
+    ${ideas ? `<div class="board">${ideas}</div>` : `<div class="empty"><strong>${!state.prac.length ? "No practicals shared yet" : pu ? `No practicals shared for unit ${esc(pu)} yet` : `No practicals shared for Year ${esc(y)} yet`}</strong>Choose <b>Share a practical</b> to add one you've used, with equipment and safety notes.</div>`}`;
+}
+
+function renderWeek(d) {
+  return heroHTML(d) + `<section class="panel">${weekPanelHTML(false)}</section>`;
+}
+
+function render() {
+  const r = route(); const d = DEST.find((x) => x.id === r);
+  const v = $("#view");
+  const focusId = document.activeElement && document.activeElement.id;
+  const kept = {}; v.querySelectorAll("form.add [id]").forEach((el) => { if ("value" in el && el.type !== "file") kept[el.id] = el.value; });
+  const g = gated(); document.body.classList.toggle("is-gated", g);
+  if (g) { v.innerHTML = gateHTML(); document.title = "St Peter's Science Hub"; return; }
+  if (r === "home") v.innerHTML = renderHome();
+  else if (r === "feedback") v.innerHTML = renderFeedback();
+  else if (r === "practicals") v.innerHTML = renderPracticals(d);
+  else if (d.cat === "subject") v.innerHTML = renderSubject(d);
+  else if (r === "pld") v.innerHTML = renderPLD(d);
+  else if (r === "enrichment") v.innerHTML = renderEnrichment(d);
+  else if (r === "week") v.innerHTML = renderWeek(d);
+  document.title = r === "home" ? "St Peter's Science Hub" : `${r === "feedback" ? "Unit feedback" : d.name} · St Peter's Science Hub`;
+  for (const [id, val] of Object.entries(kept)) { const el = document.getElementById(id); if (el && "value" in el) el.value = val; }
+  if (focusId && focusId !== "q") { const el = document.getElementById(focusId); if (el) el.focus(); }
+}
+
+/* ---------- interactions ---------- */
+document.addEventListener("click", async (e) => {
+  const cb = e.target.closest("[data-car],[data-car-dot]");
+  if (cb) { const tr = cb.closest(".car").querySelector(".car-track"); const w = tr.clientWidth || 1, n = tr.children.length; const i = Math.round(tr.scrollLeft / w); const to = cb.dataset.carDot != null ? +cb.dataset.carDot : (i + +cb.dataset.car + n) % n; tr.scrollTo({ left: to * w }); return; }
+  const up = e.target.closest("[data-unpend]");
+  if (up) { const i = +up.dataset.unpend; try { URL.revokeObjectURL(state.pendingPreviews[i]); } catch {} state.pendingFiles.splice(i, 1); state.pendingPreviews.splice(i, 1); render(); return; }
+  const py = e.target.closest("[data-pyear]");
+  if (py) { state.pracYear = py.dataset.pyear; state.pracUnit = ""; state.pracFormYear = ""; render(); return; }
+  const pun = e.target.closest("[data-punit]");
+  if (pun) { state.pracYear = pun.dataset.pyr; state.pracUnit = pun.dataset.punit; state.pracFormYear = ""; render(); document.getElementById("board")?.scrollIntoView({ behavior: "smooth" }); return; }
+  const fu = e.target.closest("[data-fbunit]");
+  if (fu) { state.fbUnit = fu.dataset.fbunit; state.fbYear = "all"; if (location.hash !== "#feedback") location.hash = "feedback"; else render(); return; }
+  const fn = e.target.closest("[data-fbnew]");
+  if (fn) { state.fbPrefill = /^\d{2}$/.test(fn.dataset.fbnew) ? fn.dataset.fbnew : ""; state.forms.fbForm = true; if (location.hash !== "#feedback") location.hash = "feedback"; else render(); setTimeout(() => { const el = $("#fb-p"); if (el) { el.scrollIntoView({ block: "center", behavior: "smooth" }); } }, 80); return; }
+  const ck = e.target.closest("[data-calkey]");
+  if (ck) { const id = ck.dataset.calkey; state.calOff = state.calOff.includes(id) ? state.calOff.filter((x) => x !== id) : [...state.calOff, id]; lsSet("sp-caloff", state.calOff); render(); return; }
+  const ws = e.target.closest("[data-wkstep]");
+  if (ws) { state.weekOff += +ws.dataset.wkstep; render(); return; }
+  const cu = e.target.closest("[data-customise]");
+  if (cu) { state.customising = cu.dataset.customise === "on"; render(); return; }
+  if (e.target.closest("[data-showall]")) { setHidden([]); return; }
+  const pre = e.target.closest("[data-preset]");
+  if (pre) { const p = PRESETS.find((x) => x.id === pre.dataset.preset); if (p) setHidden(p.hide); return; }
+  if (e.target.closest("[data-staffclose]")) { state.staffOpen = false; render(); return; }
+  const us = e.target.closest("[data-unstaff]");
+  if (us) { if (confirm(`Remove ${us.dataset.unstaff} from the staff list? They will no longer be able to sign in.`)) { try { await state.db.doc("staff/" + us.dataset.unstaff).delete(); toast("Removed"); } catch { toast("Couldn't remove that."); } } return; }
+  const j = e.target.closest("[data-jump]");
+  if (j) { document.getElementById(j.dataset.jump)?.scrollIntoView({ behavior: "smooth" }); return; }
+  const t = e.target.closest("[data-open],[data-cancel],[data-del],[data-nfilter],[data-week],[data-unset]");
+  if (!t) return;
+  if (t.dataset.open) { state.forms[t.dataset.open] = true; render(); const f = $(`#${t.dataset.open === "notice" ? "noticeForm" : t.dataset.open === "event" ? "eventForm" : t.dataset.open} input`); f && f.focus(); if (t.dataset.open === "enrForm" || t.dataset.open === "pracForm") f && f.scrollIntoView({ block: "center", behavior: "smooth" }); }
+  else if (t.dataset.cancel) { state.forms[t.dataset.cancel] = false; if (t.dataset.cancel === "enrForm") clearPending(); if (t.dataset.cancel === "pracForm") state.pracFormYear = ""; render(); }
+  else if (t.dataset.nfilter) { state.noticeFilter = t.dataset.nfilter; render(); }
+  else if (t.dataset.week) { state.weekOff = +t.dataset.week || 0; render(); }
+  else if (t.dataset.del) {
+    if (t.dataset.confirm !== "1") { t.dataset.confirm = "1"; t.textContent = "Confirm remove"; setTimeout(() => { if (t.isConnected) { t.dataset.confirm = ""; t.textContent = "Remove"; } }, 3000); return; }
+    try { const it = t.dataset.del === "enr" ? state.enr.find((x) => x.id === t.dataset.id) : null; await removeItem(t.dataset.del, t.dataset.id); toast("Removed"); if (it && state.assets && Array.isArray(it.photos)) for (const id of it.photos) state.assets.delete(id).catch(() => {}); } catch { toast("Couldn't remove that. You may not have permission."); }
+  } else if (t.dataset.unset) {
+    e.preventDefault();
+    toast("This link hasn't been added yet.");
+  }
+});
+
+function showErr(id, msg) { const el = $(id); if (el) { el.textContent = msg; el.hidden = false; } }
+document.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const f = e.target; const val = (id) => ($(id)?.value || "").trim();
+  try {
+    if (f.id === "noticeForm") {
+      const title = val("#n-title"); if (!title) return showErr("#n-err", "Give the notice a title.");
+      await addItem("notices", { title, body: val("#n-body"), category: val("#n-cat"), expires: val("#n-exp") || null });
+      state.forms.notice = false; toast("Notice posted");
+    } else if (f.id === "eventForm") {
+      const title = val("#e-title"), date = val("#e-date"); if (!title || !date) return showErr("#e-err", "Add a title and a date.");
+      await addItem("events", { title, date, time: val("#e-time"), where: val("#e-where"), who: val("#e-who"), notes: val("#e-notes") });
+      state.forms.event = false; state.weekOff = weekOffsetOf(date);
+      toast(`Event added for ${fmtDay(date)}`);
+    } else if (f.id === "staffForm") {
+      state.staffMsg = "";
+      const found = [...new Set((val("#st-email").toLowerCase().match(/[a-z0-9._%+\-]+@[a-z0-9.\-]+\.[a-z]+/g) || []))];
+      const good = found.filter((x) => x.endsWith("@" + STAFF_DOMAIN)), bad = found.filter((x) => !good.includes(x));
+      if (!good.length) return showErr("#staffForm-err", `No @${STAFF_DOMAIN} email addresses found.`);
+      const fresh = good.filter((x) => !state.staffList.includes(x));
+      for (const x of fresh) await state.db.doc("staff/" + x).set({ addedBy: state.me, addedAt: Date.now() });
+      $("#st-email").value = "";
+      toast(`Added ${fresh.length} ${fresh.length === 1 ? "person" : "people"}${good.length > fresh.length ? ` (${good.length - fresh.length} already on the list)` : ""}`);
+      state.staffMsg = bad.length ? `Skipped (not a school address): ${bad.join(", ")}` : ""; render();
+    } else if (f.id === "enrForm") {
+      const title = val("#enr-title"); const url = val("#enr-url");
+      if (!title) return showErr("#enrForm-err", "Add a title for the activity.");
+      if (url && !safeUrl(url)) return showErr("#enrForm-err", "Links need to start with https://");
+      const data = { title, desc: val("#enr-desc"), subject: val("#enr-subject"), years: val("#enr-years"), date: val("#enr-date") || isoDay(new Date()), url, photos: [] };
+      const files = state.pendingFiles.slice();
+      try {
+        for (let i = 0; i < files.length; i++) {
+          state.enrStatus = `Uploading photo ${i + 1} of ${files.length}…`; render();
+          const r = await state.assets.upload(await shrinkPhoto(files[i]));
+          data.photos.push(r.id);
+        }
+        state.enrStatus = files.length ? "Saving post…" : ""; if (files.length) render();
+        await addItem("enr", data);
+      } catch (err) {
+        state.enrStatus = ""; render();
+        for (const id of data.photos) state.assets?.delete(id).catch(() => {});
+        const code = err && err.code;
+        return showErr("#enrForm-err", code === "unsupported_type" ? "One of the photos is in a format that can't be uploaded. Use JPG or PNG." : code === "too_large" || code === "quota_exceeded" ? "A photo is too large, or the hub's photo storage is full. Try fewer or smaller photos." : code === "not_granted" ? "Your account can't upload photos here. Remove the photos to post the details." : "Couldn't post that. Check your connection and try again.");
+      }
+      state.enrStatus = ""; clearPending(); state.forms.enrForm = false; toast("Posted");
+    } else if (f.id === "pracForm") {
+      const title = val("#pr-title"), desc = val("#pr-desc"), url = val("#pr-url");
+      if (!title) return showErr("#pracForm-err", "Give the practical a name.");
+      if (url && !safeUrl(url)) return showErr("#pracForm-err", "Links need to start with https://");
+      const year = val("#pr-year");
+      const unit = val("#pr-unit"); const uObj = ALL_UNITS.find((v) => v.n === unit);
+      await addItem("prac", { title, year, unit, topic: uObj ? uObj.name : val("#pr-topic"), subject: val("#pr-subject"), desc, equip: val("#pr-equip"), safety: val("#pr-safety"), url });
+      state.forms.pracForm = false; state.pracFormYear = "";
+      if (state.pracYear !== "all" && state.pracYear !== year) { state.pracYear = year; state.pracUnit = ""; }
+      if (state.pracUnit && state.pracUnit !== unit) state.pracUnit = unit;
+      toast("Practical shared");
+    } else if (f.id === "fbForm") {
+      const unit = val("#fb-u"), part = val("#fb-p"), www = val("#fb-www"), ebi = val("#fb-ebi");
+      if (!www && !ebi) return showErr("#fbForm-err", "Add a WWW, an EBI, or both.");
+      await addItem("fb", { unit, part, www, ebi });
+      state.forms.fbForm = false; state.fbPrefill = ""; if (state.fbUnit && state.fbUnit !== unit) state.fbUnit = unit; toast("Feedback posted");
+    } else if (f.id === "pldForm" || f.id === "oppForm") {
+      const p = f.id; const title = val(`#${p}-title`); const url = val(`#${p}-url`);
+      if (!title) return showErr(`#${p}-err`, "Add a title.");
+      if (url && !safeUrl(url)) return showErr(`#${p}-err`, "Links need to start with https://");
+      const data = { title, url, kind: val(`#${p}-kind`), desc: val(`#${p}-desc`) };
+      if (p === "pldForm") data.when = val(`#${p}-when`); else Object.assign(data, { subject: val(`#${p}-subject`), years: val(`#${p}-years`), closes: val(`#${p}-closes`) || null });
+      await addItem(p === "pldForm" ? "pld" : "opps", data); state.forms[p] = false; toast("Added");
+    }
+    render();
+  } catch (err) { showErr(`#${f.id === "noticeForm" ? "n" : f.id === "eventForm" ? "e" : f.id}-err`, state.fbMode && !state.me ? "Sign in with your St Peter's Google account (top right) first." : "Couldn't save. You may need edit access to this hub, or try again."); }
+});
+
+document.addEventListener("change", (e) => {
+  if (e.target.id === "wk-jump" && e.target.value) { state.weekOff = weekOffsetOf(e.target.value); render(); return; }
+  if (e.target.id === "cal-file" && e.target.files[0]) { importCalendar(e.target.files[0]); return; }
+  const th = e.target.closest("[data-tilehide]");
+  if (th) { const id = th.dataset.tilehide; setHidden(th.checked ? state.hidden.filter((x) => x !== id) : [...state.hidden, id]); return; }
+  if (e.target.id === "enr-files") {
+    const files = [...e.target.files].filter((f) => f.type.startsWith("image/"));
+    const room = 8 - state.pendingFiles.length;
+    if (files.length > room) toast(`Up to 8 photos per post. ${room > 0 ? "Added the first " + room + "." : ""}`);
+    for (const f of files.slice(0, Math.max(0, room))) { state.pendingFiles.push(f); state.pendingPreviews.push(URL.createObjectURL(f)); }
+    render(); return;
+  }
+  if (e.target.id === "pr-year") { state.pracFormYear = e.target.value; render(); return; }
+  if (e.target.id === "prac-unit-filter") { state.pracUnit = e.target.value; render(); return; }
+  if (e.target.id === "fb-year") { state.fbYear = e.target.value; state.fbUnit = ""; render(); }
+  else if (e.target.id === "fb-unit") { state.fbUnit = e.target.value; render(); }
+});
+document.addEventListener("change", async (e) => {
+  const inp = e.target.closest("[data-link]"); if (!inp) return;
+  const v = inp.value.trim();
+  if (v && !safeUrl(v)) { toast("Links need to start with https://"); return; }
+  try { await saveLink(inp.dataset.link, v); toast(v ? "Link saved" : "Link cleared"); } catch { toast("Couldn't save the link."); }
+});
+
+function goHomeTo(id) { if (route() !== "home") location.hash = "home"; else render(); setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" }), 80); }
+function setEditing(on) { state.editing = on; $("#editbar").hidden = !on; if (on) goHomeTo("linksPanel"); else render(); }
+$("#staffToggle").addEventListener("click", () => { state.staffOpen = true; goHomeTo("staffPanel"); setTimeout(() => $("#st-email")?.focus({ preventScroll: true }), 400); });
+$("#editDone").addEventListener("click", () => setEditing(false));
+
+document.addEventListener("scroll", (e) => {
+  const tr = e.target; if (!tr.classList || !tr.classList.contains("car-track")) return;
+  const i = Math.round(tr.scrollLeft / (tr.clientWidth || 1));
+  tr.parentElement.querySelectorAll("[data-car-dot]").forEach((b, j) => b.setAttribute("aria-current", j === i));
+}, true);
+document.addEventListener("error", (e) => { const img = e.target; if (img.tagName === "IMG" && img.closest(".car-slide")) img.closest(".car-slide").classList.add("broken"); }, true);
+setInterval(() => {
+  if (document.hidden || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  document.querySelectorAll(".car[data-auto]").forEach((car) => {
+    if (car.matches(":hover") || car.contains(document.activeElement)) return;
+    const tr = car.querySelector(".car-track"); const w = tr.clientWidth || 1, n = tr.children.length;
+    tr.scrollTo({ left: ((Math.round(tr.scrollLeft / w) + 1) % n) * w });
+  });
+}, 6000);
+
+/* ---------- search ---------- */
+function searchIndex() {
+  const out = [];
+  for (const d of DEST) out.push({ title: d.name, sub: d.desc, kind: "Page", sym: d.sym, cat: d.cat, href: d.page ? "#" + d.id : safeUrl(state.links[d.link]) || "#home", ext: !d.page, words: d.blurb || "" });
+  for (const d of DEST.filter((x) => x.cat === "subject")) for (const t of SUBJECT_TILES.filter((t) => t.key !== "student" || d.id === "junior")) {
+    const u = safeUrl(state.links[`${d.id}.${t.key}`]);
+    out.push({ title: `${d.name} ${t.name.toLowerCase()}`, sub: t.desc, kind: d.name, sym: d.sym, cat: d.cat, href: u || "#" + d.id, ext: !!u, words: t.key });
+  }
+  for (const Y of JUNIOR.years) {
+    const yt = `Year ${Y.y}`, w = `year ${Y.y} y${Y.y} yr${Y.y} junior`;
+    out.push({ title: `${yt} course outline`, sub: "Junior Science 2027", kind: "Junior", sym: "Js", cat: "subject", href: Y.outline, ext: true, words: w + " outline course" });
+    out.push({ title: `${yt} course calendar`, sub: "Junior Science 2027", kind: "Junior", sym: "Js", cat: "subject", href: Y.calendar, ext: true, words: w + " calendar dates" });
+    out.push({ title: `${yt} learning journey`, sub: "Junior Science 2027 · PDF", kind: "Junior", sym: "Js", cat: "subject", href: Y.journey, ext: true, words: w + " journey" });
+    out.push({ title: `${yt} resources folder`, sub: "All units and course info", kind: "Junior", sym: "Js", cat: "subject", href: Y.folder, ext: true, words: w + " resources folder" });
+    for (const [n, name, id] of Y.units) out.push({ title: `${name}`, sub: `${yt} · Unit ${n}`, kind: "Unit", sym: "Js", cat: "subject", href: gFolder(id), ext: true, words: w + " unit resources" });
+  }
+  for (const x of JUNIOR.planning) out.push({ title: x.title, sub: x.desc, kind: "Planning", sym: "Js", cat: "subject", href: x.url, ext: true, words: "junior planning curriculum" });
+  for (const [sid, S] of Object.entries(SENIOR)) {
+    const D = DEST.find((x) => x.id === sid);
+    for (const c of S.courses) {
+      const w = `${sid} ${c.tag} senior course`.toLowerCase();
+      if (c.outline) out.push({ title: `${c.name} course outline`, sub: c.tag, kind: D.name, sym: D.sym, cat: "subject", href: c.outline, ext: true, words: w + " outline" });
+      if (c.overview) out.push({ title: `${c.name} course overview`, sub: c.tag, kind: D.name, sym: D.sym, cat: "subject", href: c.overview, ext: true, words: w + " overview" });
+      if (c.calendar) out.push({ title: `${c.name} calendar`, sub: c.tag, kind: D.name, sym: D.sym, cat: "subject", href: c.calendar, ext: true, words: w + " calendar dates" });
+      if (c.folder) out.push({ title: `${c.name} resources`, sub: `${c.tag} · folder`, kind: D.name, sym: D.sym, cat: "subject", href: c.folder, ext: true, words: w + " resources folder" });
+    }
+    for (const x of S.docs) out.push({ title: x.title, sub: x.desc, kind: D.name, sym: D.sym, cat: "subject", href: x.url, ext: true, words: sid + " department" });
+  }
+  for (const x of PLD_2026.sessions) out.push({ title: `${x.title} (${x.when})`, sub: "PLD 2026 folder", kind: "PLD", sym: "Pd", cat: "staff", href: x.url, ext: true, words: "pld pd professional learning 2026" });
+  const today0 = isoDay(new Date());
+  for (const ev of state.school) { if (ev.c === "terms" || (ev.e || ev.s) < today0) continue; const k = SCHOOL_CAL_KEYS.find((x) => x.id === ev.c); if (!k) continue;
+    out.push({ title: ev.t, sub: `${fmtDay(ev.s)}${ev.tm ? " · " + ev.tm : ""}${ev.loc ? " · " + ev.loc : ""}`, kind: k.name + " calendar", sym: "Wk", cat: "school", href: "#week", week: weekOffsetOf(ev.s), words: "school calendar event" }); }
+  out.push({ title: "Science Fair folder", sub: "Science Fair resources on Drive", kind: "Enrichment", sym: "En", cat: "school", href: JUNIOR.scienceFair, ext: true, words: "science fair" });
+  for (const n of state.notices) out.push({ title: n.title, sub: n.body || "Noticeboard", kind: "Notice", sym: "Nb", cat: "school", href: "#home", anchor: "noticeboard" });
+  out.push({ title: "Unit feedback (WWW / EBI)", sub: "Junior Science feedback for each Learning Focus and assessment", kind: "Page", sym: "Fb", cat: "subject", href: "#feedback", words: "www ebi feedback review unit junior lf learning focus" });
+  for (const f of state.fb) { const u = ALL_UNITS.find((x) => x.n === f.unit); out.push({ title: `Unit ${f.unit} ${u ? u.name : ""}: ${f.part}`, sub: [f.www && "WWW: " + f.www, f.ebi && "EBI: " + f.ebi].filter(Boolean).join(" · "), kind: "Feedback", sym: "Fb", cat: "subject", href: "#feedback", fbunit: f.unit, words: "feedback www ebi" }); }
+  for (const ev of state.events) out.push({ title: ev.title, sub: `${fmtDay(ev.date)}${ev.where ? " · " + ev.where : ""}`, kind: "Event", sym: "Wk", cat: "school", href: "#week", week: weekOffsetOf(ev.date) });
+  for (const x of state.pld) out.push({ title: x.title, sub: x.desc || x.kind, kind: "PLD", sym: "Pd", cat: "staff", href: safeUrl(x.url) || "#pld", ext: !!safeUrl(x.url) });
+  for (const x of PLD_PROVIDERS) out.push({ title: x.title, sub: x.desc, kind: "PLD provider", sym: "Pd", cat: "staff", href: x.url, ext: true });
+  out.push({ title: "Risk assessment site", sub: "Risk assessments for practicals", kind: "Practicals", sym: "Pr", cat: "subject", href: safeUrl(state.links.riskassess) || "#practicals", ext: !!safeUrl(state.links.riskassess), words: "risk assess assessment safety practical lab" });
+  out.push({ title: "Lab safety documents", sub: "Department Drive", kind: "Practicals", sym: "Pr", cat: "subject", href: LAB_SAFETY, ext: true, words: "lab safety rules" });
+  for (const x of state.prac) out.push({ title: x.title, sub: `Year ${x.year}${x.topic ? " · " + x.topic : ""}${x.desc ? " · " + x.desc : ""}`, kind: "Practical", sym: "Pr", cat: "subject", href: "#practicals", words: `practical experiment year ${x.year} y${x.year} unit ${x.unit || ""} ${x.subject || ""} ${x.equip || ""}` });
+  for (const x of state.enr) out.push({ title: x.title, sub: x.desc || x.subject || "", kind: "Enrichment", sym: "En", cat: "school", href: "#enrichment", words: `${x.subject || ""} ${x.years || ""} enrichment activity photos` });
+  for (const x of [...state.opps, ...NZ_OPPS]) out.push({ title: x.title, sub: x.desc || x.subject || "", kind: "Enrichment", sym: "En", cat: "school", href: safeUrl(x.url) || "#enrichment", ext: !!safeUrl(x.url), words: `${x.subject || ""} ${x.years || ""} competition` });
+  return out;
+}
+const SYN = { assessment: "assessments test exam ncea", calendar: "dates term", sequence: "scheme plan unit", resources: "resource worksheet slides lesson", student: "website site", pgc: "appraisal growth cycle goals", retrieval: "quiz starter recall", planner: "planning", enrichment: "competition olympiad club" };
+function search(q) {
+  if (gated()) return [];
+  const terms = q.toLowerCase().split(/\s+/).filter(Boolean); if (!terms.length) return [];
+  return searchIndex().map((it) => {
+    const hay = `${it.title} ${it.sub} ${it.kind} ${it.words || ""}`.toLowerCase();
+    const hayX = hay + " " + Object.entries(SYN).filter(([k]) => hay.includes(k)).map(([, v]) => v).join(" ");
+    let score = 0;
+    for (const t of terms) { if (it.title.toLowerCase().includes(t)) score += 3; else if (hay.includes(t)) score += 2; else if (hayX.includes(t)) score += 1; else return null; }
+    return { ...it, score };
+  }).filter(Boolean).sort((a, b) => b.score - a.score).slice(0, 14);
+}
+function highlight(text, q) {
+  let h = esc(text);
+  for (const t of q.split(/\s+/).filter((x) => x.length > 1)) h = h.replace(new RegExp(`(${t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`, "ig"), "<mark>$1</mark>");
+  return h;
+}
+let sel = -1, hits = [];
+const qEl = $("#q"), resEl = $("#results");
+function showResults() {
+  const q = qEl.value.trim(); hits = search(q); sel = hits.length ? 0 : -1;
+  if (!q) { resEl.hidden = true; qEl.setAttribute("aria-expanded", "false"); return; }
+  resEl.innerHTML = hits.length ? hits.map((h, i) => `<a class="result" role="option" id="opt${i}" aria-selected="${i === sel}" href="${esc(h.href)}" ${h.ext ? 'target="_blank" rel="noopener"' : ""} data-anchor="${h.anchor || ""}" ${h.fbunit ? `data-fbunit="${esc(h.fbunit)}"` : ""} ${h.week != null ? `data-week="${h.week}"` : ""}>
+      <span class="sym ${h.cat}">${esc(h.sym)}</span>
+      <span style="min-width:0"><span class="r-title">${highlight(h.title, q)}</span><br><span class="r-sub">${esc(String(h.sub).slice(0, 110))}</span></span>
+      <span class="r-kind">${esc(h.kind)}${h.ext ? " ↗" : ""}</span></a>`).join("")
+    : `<div class="no-results">No matches for “${esc(q)}”. Try a subject (Biology), a tool (PGC), or a word from a notice.</div>`;
+  resEl.hidden = false; qEl.setAttribute("aria-expanded", "true");
+}
+function closeResults() { resEl.hidden = true; qEl.setAttribute("aria-expanded", "false"); }
+qEl.addEventListener("input", showResults);
+qEl.addEventListener("focus", () => qEl.value.trim() && showResults());
+qEl.addEventListener("keydown", (e) => {
+  const opts = [...resEl.querySelectorAll(".result")];
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); if (!opts.length) return; sel = (sel + (e.key === "ArrowDown" ? 1 : -1) + opts.length) % opts.length; opts.forEach((o, i) => o.setAttribute("aria-selected", i === sel)); opts[sel].scrollIntoView({ block: "nearest" }); }
+  else if (e.key === "Enter" && opts[sel]) { e.preventDefault(); opts[sel].click(); }
+  else if (e.key === "Escape") { qEl.value = ""; closeResults(); qEl.blur(); }
+});
+resEl.addEventListener("click", (e) => {
+  const a = e.target.closest(".result"); if (!a) return;
+  closeResults(); qEl.value = "";
+  if (a.dataset.anchor) setTimeout(() => document.getElementById(a.dataset.anchor)?.scrollIntoView({ behavior: "smooth" }), 60);
+});
+document.addEventListener("click", (e) => { if (!e.target.closest(".search")) closeResults(); });
+document.addEventListener("keydown", (e) => {
+  const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || "");
+  if (typing || e.metaKey || e.ctrlKey || e.altKey || gated()) return;
+  if (e.key === "/") { e.preventDefault(); qEl.focus(); return; }
+  const d = DEST.find((x) => x.n.toLowerCase() === e.key.toLowerCase());
+  if (d) { if (d.page) location.hash = d.id; else { const u = safeUrl(state.links[d.link]); if (u) document.querySelector(`.el[href="${CSS.escape(u)}"]`)?.click(); else toast(`${d.name}: link not set yet`); } }
+});
+
+/* Firestore documents hold at most 1 MB, so photos are re-encoded until they fit comfortably. */
+async function shrinkForDoc(file) {
+  const bmp = await createImageBitmap(file);
+  for (const [side, q] of [[1400, 0.8], [1200, 0.72], [1000, 0.65], [800, 0.6]]) {
+    const k = Math.min(1, side / Math.max(bmp.width, bmp.height));
+    const c = document.createElement("canvas"); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+    const out = await new Promise((r) => c.toBlob(r, "image/jpeg", q));
+    if (out && out.size < 700000) return out;
+  }
+  const e = new Error("too large"); e.code = "too_large"; throw e;
+}
+
+async function importCalendar(file) {
+  try {
+    const docs = JSON.parse(await file.text());
+    if (!Array.isArray(docs) || !docs.every((d) => d && typeof d.month === "string" && Array.isArray(d.events))) throw new Error("not a calendar file");
+    const ids = docs.map((d) => d.month.replace(/[^\w-]/g, ""));
+    const old = (await state.db.collection("calendar").get()).docs.map((d) => d.id).filter((id) => !ids.includes(id));
+    const batch = state.db.batch();
+    docs.forEach((d, i) => batch.set(state.db.collection("calendar").doc(ids[i]), { month: d.month, updatedAt: +d.updatedAt || Date.now(), events: d.events }));
+    old.forEach((id) => batch.delete(state.db.collection("calendar").doc(id)));
+    await batch.commit();
+    state.calMsg = `Calendar updated: ${docs.reduce((n, d) => n + d.events.length, 0)} events.`;
+  } catch (err) { state.calMsg = "That file couldn't be loaded. Check it's the calendar file from Claude."; }
+  render();
+}
+function loadScript(src) { return new Promise((res, rej) => { const sc = document.createElement("script"); sc.src = src; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc); }); }
+
+async function connectFirebase() {
+  state.fbMode = true; state.shared = true; state.ready = true;
+  render(); authBox();
+  try {
+    for (const f of ["firebase-app-compat.js", "firebase-auth-compat.js", "firebase-firestore-compat.js"]) await loadScript(FB_SDK + f);
+  } catch { state.authError = "Couldn't load sign-in. Check your connection."; render(); return; }
+  firebase.initializeApp(FIREBASE_CONFIG); state.fbReady = true; render();
+  const auth = firebase.auth(), db = firebase.firestore();
+  try { await db.enablePersistence({ synchronizeTabs: true }); } catch {}
+  let unsubs = [];
+  const stop = () => { unsubs.forEach((u) => { try { u(); } catch {} }); unsubs = []; };
+  document.addEventListener("click", async (e) => {
+    if (e.target.closest("#signIn")) {
+      const p = new firebase.auth.GoogleAuthProvider(); p.setCustomParameters({ hd: STAFF_DOMAIN, prompt: "select_account" });
+      try { await auth.signInWithPopup(p); } catch (err) { if (err && err.code !== "auth/popup-closed-by-user" && err.code !== "auth/cancelled-popup-request") { state.authError = "Sign-in didn't finish. Allow pop-ups for this site and try again."; render(); } }
+    }
+    if (e.target.closest("#signOut")) auth.signOut();
+  });
+  auth.onAuthStateChanged(async (u) => {
+    stop(); state.db = null; state.assets = null; state.me = null; state.canEdit = false; state.staffList = []; setSchool([]);
+    for (const k of Object.keys(COLLECTIONS)) state[k] = [];
+    $("#staffToggle").hidden = true; state.staffOpen = false;
+    if (!u) { render(); authBox(); return; }
+    const em = String(u.email || "").toLowerCase();
+    let ok = false, admin = false;
+    try { admin = (await db.doc("admins/" + em).get()).exists; ok = admin || (await db.doc("staff/" + em).get()).exists; } catch {}
+    if (!u.emailVerified || !ok) {
+      state.authError = `${em || "That account"} isn't on the Science staff list. Ask the Head of Faculty to add you.`;
+      await auth.signOut(); return;
+    }
+    state.authError = ""; state.me = em; state.myName = u.displayName || em; state.canEdit = admin; state.db = db;
+    state.assets = {
+      upload: async (blob) => ({ id: (await db.collection("photos").add({ data: await blobToDataUrl(blob), authorId: em, createdAt: Date.now() })).id }),
+      delete: (id) => db.collection("photos").doc(id).delete(),
+    };
+    $("#staffToggle").hidden = !admin;
+    for (const [key, path] of Object.entries(COLLECTIONS)) {
+      unsubs.push(db.collection(path).onSnapshot((snap) => { state[key] = snap.docs.map((d) => ({ id: d.id, ...d.data() })); render(); }, () => {}));
+    }
+    unsubs.push(db.collection("calendar").onSnapshot((snap) => setSchool(snap.docs.map((d) => d.data())), () => {}));
+    if (admin) unsubs.push(db.collection("staff").onSnapshot((snap) => { state.staffList = snap.docs.map((d) => d.id).sort(); render(); }, () => {}));
+    render(); authBox();
+  });
+}
+
+/* ---------- boot ---------- */
+const now = new Date();
+$("#today").textContent = `${DAYS[now.getDay()]} ${now.getDate()} ${MONTHS[now.getMonth()]} ${now.getFullYear()}`;
+render();
+
+(async function connect() {
+  const fallback = () => { setSchool(lsGet("sp-schoolEvents", []));
+    state.ready = true; for (const k of Object.keys(COLLECTIONS)) state[k] = localList(k); render(); };
+  if (!window.claude || typeof window.claude.use !== "function") return FIREBASE_CONFIG ? connectFirebase() : fallback();
+  let db = null, user = null;
+  try { [db, user, state.assets] = await Promise.all([window.claude.use("db"), window.claude.use("user"), window.claude.use("assets")]); } catch {}
+  if (!db) return fallback();
+  state.db = db; state.user = user; state.shared = true;
+  try { state.me = user ? await user.id() : null; } catch {}
+  try { state.canEdit = user ? !!(await user.canEdit()) : false; } catch {}
+  const timer = setTimeout(() => { state.ready = true; render(); }, 10000);
+  for (const [key, path] of Object.entries(COLLECTIONS)) {
+    db.collection(path).onSnapshot((snap) => {
+      clearTimeout(timer); state.ready = true;
+      state[key] = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      render(); resolveNames();
+    }, () => { state.ready = true; render(); });
+  }
+  db.collection("schoolEvents").onSnapshot((snap) => { setSchool(snap.docs.map((d) => d.data())); }, () => {});
+  db.doc("settings/links").onSnapshot((snap) => {
+    state.links = { ...DEFAULT_LINKS, ...(snap.exists ? snap.data() : {}) }; render();
+  }, () => {});
+})();
+</script>
+
+</html>
