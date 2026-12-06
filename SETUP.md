@@ -19,3 +19,17 @@ You can create the Firebase project with any Google account, including a persona
 7. **Connect the site.** Paste the config from step 2 into `index.html` in place of `const FIREBASE_CONFIG = null;`, e.g. `const FIREBASE_CONFIG = { apiKey: "…", authDomain: "…", projectId: "…", storageBucket: "…", messagingSenderId: "…", appId: "…" };`. Then commit. The config is not secret: the rules decide who gets in.
 8. **Add your staff.** Open the site, **Sign in with Google**, click **Staff access** (top right), and add each Science staff email.
 9. **Load the calendar.** In **Staff access**, click **Upload calendar file** and choose the calendar file (`school-events.json`) you were sent. Only admins can do this.
+
+## Report an issue / feedback emails
+
+The **Report an issue / feedback** button (top of every page) sends staff messages to a small Google Apps Script, which emails them to you. Any address works, including Outlook. Only signed-in Science staff can send, and each person can send at most 5 messages in 10 minutes.
+
+1. Go to <https://script.google.com>, signed in with your school Google account, and click **New project**. Name it "Science Hub feedback".
+2. Delete what's in `Code.gs` and paste in everything from `tools/feedback-email.gs`.
+3. On the line `const REPORT_TO = "PUT-YOUR-EMAIL-HERE";`, put your email address between the quotes. Save.
+4. Choose **testEmail** in the function menu at the top and click **Run**. Allow the permissions it asks for. A test email should arrive in your inbox (check Junk the first time).
+5. Click **Deploy > New deployment**, choose type **Web app**, set **Execute as: Me** and **Who has access: Anyone**, then click **Deploy**. "Anyone" is needed because the hub is on GitHub; the script itself refuses anyone who isn't signed in to the hub as Science staff.
+6. Copy the **Web app URL** (it ends in `/exec`).
+7. In the hub, click **Staff access**, paste the URL under **Issue and feedback emails**, and click **Save**.
+
+If you change the script later, use **Deploy > Manage deployments > Edit > New version** so the URL stays the same.
