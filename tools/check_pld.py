@@ -1,6 +1,8 @@
-"""Check pld-opportunities.json before committing it.
+"""Check a daily opportunities list before committing it.
 
-Usage: python3 tools/check_pld.py [path]   (default: pld-opportunities.json)
+Usage: python3 tools/check_pld.py [path]
+  pld-opportunities.json (default)  cat: teaching | science
+  enrichment-opportunities.json      cat: competition | programme | event | award  (plus "years")
 Drops finished events, removes duplicate URLs, sorts by date, rewrites the file,
 and exits non-zero if the file is not in the shape the PLD page expects.
 """
@@ -8,7 +10,8 @@ import datetime as dt, json, re, sys
 from zoneinfo import ZoneInfo
 
 DAY = re.compile(r"^\d{4}-\d{2}-\d{2}$")
-FIELDS = ("cat", "title", "provider", "date", "end", "where", "cost", "closes", "url", "desc")
+FIELDS = ("cat", "title", "provider", "years", "date", "end", "where", "cost", "closes", "url", "desc")
+CATS = {"pld": ("teaching", "science"), "enrichment": ("competition", "programme", "event", "award")}
 
 
 def main(path="pld-opportunities.json"):
@@ -16,13 +19,15 @@ def main(path="pld-opportunities.json"):
     items = data.get("items") if isinstance(data, dict) else None
     if not isinstance(items, list):
         sys.exit("expected {\"updated\": ..., \"items\": [...]}")
+    cats = CATS["enrichment" if "enrichment" in path else "pld"]
     today = dt.datetime.now(ZoneInfo("Pacific/Auckland")).date().isoformat()
     out, seen, errors = [], set(), []
     for i, x in enumerate(items):
         if not isinstance(x, dict):
             errors.append(f"item {i}: not an object"); continue
         row = {k: str(x.get(k) or "").strip() for k in FIELDS}
-        if row["cat"] not in ("teaching", "science"): errors.append(f"item {i}: cat must be teaching or science")
+        if row["cat"] not in cats: errors.append(f"item {i}: cat must be one of {', '.join(cats)}")
+        if not row["years"]: row.pop("years")
         if not row["title"]: errors.append(f"item {i}: missing title")
         if not row["url"].startswith("https://"): errors.append(f"item {i}: url must start with https://")
         for k in ("date", "end", "closes"):
@@ -37,7 +42,7 @@ def main(path="pld-opportunities.json"):
     out.sort(key=lambda r: (r["date"] or "9999", r["title"]))
     data = {"updated": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "items": out}
     json.dump(data, open(path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-    print(f"ok: {len(out)} items ({sum(r['cat'] == 'science' for r in out)} science)")
+    print(f"ok: {len(out)} items: " + ", ".join(f"{c} {sum(r['cat'] == c for r in out)}" for c in cats))
 
 
 if __name__ == "__main__":
