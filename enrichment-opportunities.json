@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-06T01:17:53+00:00",
+ "updated": "2026-12-06T13:14:45+00:00",
  "items": [
   {
    "cat": "biology",
@@ -140,6 +140,18 @@
    "closes": "",
    "url": "https://www.otago.ac.nz/sciences/engagement/outreach/senior-science-quiz",
    "desc": "Team quiz across biology, chemistry, physics and earth science; the school registers teams, usually closing in Term 2."
+  },
+  {
+   "cat": "physics",
+   "title": "Waikato CanSat Challenge",
+   "provider": "University of Waikato",
+   "date": "",
+   "end": "",
+   "where": "Orini, Waikato",
+   "cost": "$50 entry + materials",
+   "closes": "",
+   "url": "https://www.waikato.ac.nz/about/faculties-schools/engineering/waikato-cansat-challenge/",
+   "desc": "Schools enter teams of up to 10 to build a can-sized payload launched on a rocket; 2027 dates not yet posted (2026 launch was September)."
   }
  ]
 }
