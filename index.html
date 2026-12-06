@@ -757,7 +757,7 @@ function renderHome() {
     <form class="add" id="staffForm" style="margin:0" novalidate><div class="row"><label>Add staff emails (one, or paste a whole list)<textarea id="st-email" rows="3" placeholder="name@${STAFF_DOMAIN}, or paste a list copied from an email" required></textarea></label></div>
     <div class="form-error" id="staffForm-err" ${state.staffMsg ? "" : "hidden"}>${esc(state.staffMsg || "")}</div><div class="form-actions"><button class="btn primary small">Add to staff list</button></div></form>
     <h3 style="margin:22px 0 6px">Issue and feedback emails</h3>
-    <p style="margin:0 0 10px;color:var(--muted)">The web app URL of the feedback emailer script (see SETUP.md). The <b>Report an issue / feedback</b> button sends messages to it.</p>
+    <p style="margin:0 0 10px;color:var(--muted)">The web app URL of the feedback emailer script (see SETUP.md). It's already set up; only change this if you make a new deployment.</p>
     <form class="add" id="reportToForm" style="margin:0"><div class="row"><label>Script URL<input id="rt-url" type="url" required value="${esc(state.reportUrl || "")}" placeholder="https://script.google.com/…/exec"></label></div><div class="form-actions"><button class="btn primary small">Save</button></div></form>
     <h3 style="margin:22px 0 6px">Calendar data</h3>
     <p style="margin:0 0 10px;color:var(--muted)">${state.schoolSync ? `Loaded, last updated ${fmtAgo(state.schoolSync)}.` : "No calendar loaded yet."} Upload the calendar file Claude sends you to update This week / Next week for all staff.</p>
@@ -1447,7 +1447,9 @@ document.addEventListener("change", async (e) => {
 
 function goHomeTo(id) { if (route() !== "home") location.hash = "home"; else render(); setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" }), 80); }
 function setEditing(on) { state.editing = on; $("#editbar").hidden = !on; if (on) goHomeTo("linksPanel"); else render(); }
-// Report an issue / feedback: posts to the admin-configured Apps Script (settings/report.url), which emails the Head of Faculty.
+// Report an issue / feedback: posts to the Apps Script emailer (tools/feedback-email.gs), which checks the sender is staff and emails the Head of Faculty.
+// An admin can point it at a different deployment in Staff access (settings/report.url).
+const DEFAULT_REPORT_URL = "https://script.google.com/macros/s/AKfycbwjFh21Pjqpay5gXW3WHNb1ucCxthBhSbhpfgXOAk2DxCsniBlE0gqSOd_HOtbn437z/exec";
 $("#reportBtn").addEventListener("click", () => { $("#rp-msg").value = ""; $("#rp-err").hidden = true; $("#reportDlg").showModal(); $("#rp-msg").focus(); });
 $("#rp-cancel").addEventListener("click", () => $("#reportDlg").close());
 $("#reportForm").addEventListener("submit", async (e) => {
@@ -1634,7 +1636,7 @@ async function connectFirebase() {
   auth.onAuthStateChanged(async (u) => {
     stop(); state.db = null; state.assets = null; state.me = null; state.canEdit = false; state.staffList = []; setSchool([]); state.photoKey = null; for (const u of Object.values(state.photoUrls)) URL.revokeObjectURL(u); state.photoUrls = {};
     for (const k of Object.keys(COLLECTIONS)) state[k] = [];
-    $("#staffToggle").hidden = true; $("#reportBtn").hidden = true; state.reportUrl = ""; state.getToken = null; state.staffOpen = false;
+    $("#staffToggle").hidden = true; $("#reportBtn").hidden = true; state.reportUrl = DEFAULT_REPORT_URL; state.getToken = null; state.staffOpen = false;
     if (!u) { render(); authBox(); return; }
     const em = String(u.email || "").toLowerCase();
     let ok = false, admin = false;
@@ -1655,7 +1657,7 @@ async function connectFirebase() {
     loadFeeds();
     unsubs.push(db.doc("settings/photoKey").onSnapshot((d) => { const k = d.exists && d.data().key; if (typeof k === "string" && k !== state.photoKey) { state.photoKey = k; state.photoFail = false; decryptPhotos(); } }, () => {}));
     savePhotoKeyFromLink();
-    unsubs.push(db.doc("settings/report").onSnapshot((d) => { state.reportUrl = (d.exists && safeUrl(d.data().url)) || ""; }, () => {}));
+    unsubs.push(db.doc("settings/report").onSnapshot((d) => { state.reportUrl = (d.exists && safeUrl(d.data().url)) || DEFAULT_REPORT_URL; }, () => {}));
     unsubs.push(db.doc("settings/pracRules").onSnapshot((d) => { state.pracRules = (d.exists && d.data().text) || ""; render(); }, () => {}));
     unsubs.push(db.collection("calendar").onSnapshot((snap) => setSchool(snap.docs.map((d) => d.data())), () => {}));
     if (admin) unsubs.push(db.collection("staff").onSnapshot((snap) => { state.staffList = snap.docs.map((d) => d.id).sort(); render(); }, () => {}));

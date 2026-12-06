@@ -30,6 +30,6 @@ The **Report an issue / feedback** button (top of every page) sends staff messag
 4. Choose **testEmail** in the function menu at the top and click **Run**. Allow the permissions it asks for. A test email should arrive in your inbox (check Junk the first time).
 5. Click **Deploy > New deployment**, choose type **Web app**, set **Execute as: Me** and **Who has access: Anyone**, then click **Deploy**. "Anyone" is needed because the hub is on GitHub; the script itself refuses anyone who isn't signed in to the hub as Science staff.
 6. Copy the **Web app URL** (it ends in `/exec`).
-7. In the hub, click **Staff access**, paste the URL under **Issue and feedback emails**, and click **Save**.
+7. Put the URL in `DEFAULT_REPORT_URL` in `index.html` (or, as an admin, paste it in **Staff access** under **Issue and feedback emails** and click **Save**).
 
 If you change the script later, use **Deploy > Manage deployments > Edit > New version** so the URL stays the same.
