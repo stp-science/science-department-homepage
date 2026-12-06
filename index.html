@@ -1024,8 +1024,6 @@ async function savePhotoKeyFromLink() {
 }
 function renderPLD(d) {
   const mine = state.pld.slice().sort((a, b) => b.createdAt - a.createdAt);
-  const internal = mine.filter((x) => x.kind !== "External course");
-  const external = mine.filter((x) => x.kind === "External course");
   const form = state.forms.pldForm ? genericForm("pldForm", [
     { name: "title", label: "Title", req: true, ph: "e.g. Term 4 PLD: Structured literacy in science – slides" },
     { name: "url", label: "Link (https://…)", type: "url", ph: "https://" },
@@ -1033,16 +1031,19 @@ function renderPLD(d) {
     { name: "when", label: "Date or term (optional)", ph: "e.g. Term 1 2027, 14 Feb" },
     { name: "desc", label: "Short description (optional)", area: true },
   ], "Add to PLD") : "";
-  return heroHTML(d) + `${storageNote()}${feedHTML("pld")}<h2 class="subhead">Our PLD</h2><div class="two">
-    <section class="panel"><div class="panel-head"><h2>From our latest PLD</h2>${state.forms.pldForm ? "" : `<button class="btn primary small" data-open="pldForm">+ Add resource</button>`}</div>${form}
-      ${listItems(null, [{ ...PLD_2026.sessions[0], desc: "Most recent session. Slides and resources are in this folder.", when: "Latest · " + PLD_2026.sessions[0].when }], "")}
-      ${internal.length ? `<div class="label" style="margin:16px 0 6px">Shared by staff</div>${listItems("pld", internal, "")}` : ""}
-      <div class="label" style="margin:16px 0 6px">All 2026 sessions</div>
-      ${listItems(null, PLD_2026.sessions.slice(1), "")}
-      <p style="margin:12px 0 0"><a class="btn small" href="${PLD_2026.folder}" target="_blank" rel="noopener">Open the PLD 2026 folder ${svg("ext", "ext")}</a></p></section>
-    <section class="panel"><div class="panel-head"><h2>External PLD on offer</h2></div>
-      ${external.length ? `<div class="label" style="margin-bottom:6px">Shared by staff</div>${listItems("pld", external, "")}<div class="label" style="margin:16px 0 6px">Providers</div>` : ""}
-      ${listItems(null, PLD_PROVIDERS, "")}</section></div>`;
+  const card = (x, when, del) => { const u = safeUrl(x.url); return `<article class="opp"><div class="when">${esc(when)}</div>
+      <h3>${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(x.title)}</a>` : esc(x.title)}</h3>
+      ${x.desc ? `<p>${esc(x.desc)}</p>` : ""}
+      <div class="meta">${del ? `<span class="tag">${esc(x.kind === "External course" ? "External course" : "Shared by staff")}</span>` : ""}${del && authorName(x) ? `<span>Added by ${esc(authorName(x))}</span>` : ""}${del && canDelete(x) ? `<button class="btn ghost small" data-del="pld" data-id="${esc(x.id)}">Remove</button>` : ""}</div></article>`; };
+  const [latest, ...older] = PLD_2026.sessions;
+  const cards = [card({ ...latest, desc: "Most recent session. Slides and resources are in this folder." }, "Latest · " + latest.when),
+    ...mine.map((x) => card(x, x.when || "Shared by staff", true)), ...older.map((x) => card(x, x.when))].join("");
+  return heroHTML(d) + `${storageNote()}
+    <div class="panel-head" style="margin-top:8px"><h2 class="subhead" id="our-pld" style="margin:0">Our PLD</h2>${state.forms.pldForm ? "" : `<button class="btn primary small" data-open="pldForm">+ Add resource</button>`}</div>${form}
+    <div class="feed">${cards}</div>
+    <p style="margin:12px 0 28px"><a class="btn small" href="${PLD_2026.folder}" target="_blank" rel="noopener">Open the PLD 2026 folder ${svg("ext", "ext")}</a></p>
+    ${feedHTML("pld")}
+    <section class="panel" style="margin-top:24px"><div class="panel-head"><h2>PLD providers</h2></div>${listItems(null, PLD_PROVIDERS, "")}</section>`;
 }
 
 const blobUrl = (id) => (state.fbMode ? (/^[\w-]{10,100}$/.test(String(id)) ? fbPhotos.src(String(id)) : "") : /^[0-9a-f]{32}$/.test(String(id)) ? "/_blob/" + id : "");
