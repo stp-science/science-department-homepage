@@ -2,7 +2,7 @@
 
 Usage: python3 tools/check_pld.py [path]
   pld-opportunities.json (default)  cat: teaching | science
-  enrichment-opportunities.json      cat: competition | programme | event | award  (plus "years")
+  enrichment-opportunities.json      competitions staff can enter students in; cat: general | biology | chemistry | physics | earth  (plus "years")
 Drops finished events, removes duplicate URLs, sorts by date, rewrites the file,
 and exits non-zero if the file is not in the shape the PLD page expects.
 """
@@ -11,7 +11,7 @@ from zoneinfo import ZoneInfo
 
 DAY = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 FIELDS = ("cat", "title", "provider", "years", "date", "end", "where", "cost", "closes", "url", "desc")
-CATS = {"pld": ("teaching", "science"), "enrichment": ("competition", "programme", "event", "award")}
+CATS = {"pld": ("teaching", "science"), "enrichment": ("general", "biology", "chemistry", "physics", "earth")}
 
 
 def main(path="pld-opportunities.json"):

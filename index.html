@@ -579,8 +579,8 @@ const DEST = [
   { id: "week", n: "8", sym: "Wk", name: "This week / Next week", desc: "What's on across school", cat: "school", page: true,
     blurb: "Everything on the St Peter's calendars, plus Science events added here. Use the arrows or Jump to for later weeks." },
   { id: "retrieval", n: "9", sym: "Rp", name: "Retrieval Practice", desc: "Build retrieval starters", cat: "staff", link: "retrieval" },
-  { id: "enrichment", n: "0", sym: "En", name: "Enrichment", desc: "What's on and NZ opportunities", cat: "school", page: true,
-    blurb: "Enrichment happening at St Peter's right now, and competitions and opportunities for students across Aotearoa." },
+  { id: "enrichment", n: "0", sym: "En", name: "Enrichment", desc: "Photos, what's on and competitions", cat: "school", page: true,
+    blurb: "Photos and enrichment happening at St Peter's, and competitions staff can enter students in." },
 ];
 
 /* Curated external opportunities and PLD providers (static, real organisations). */
@@ -967,10 +967,12 @@ function genericForm(id, fields, submit) {
     <div class="form-actions"><button type="button" class="btn ghost" data-cancel="${id}">Cancel</button><button class="btn primary">${submit}</button></div></form>`;
 }
 
-/* Lists refreshed by the daily scheduled tasks: pld-opportunities.json and enrichment-opportunities.json. */
+/* Lists refreshed by the daily scheduled tasks: pld-opportunities.json and enrichment-opportunities.json (competitions staff can enter students in).
+   drive-photos.json lists the photos in the "Science Enrichment" Drive folder and is refreshed weekly. */
+const ENR_PHOTO_FOLDER = gFolder("1dbzY7Mi8x-kotG2uhIC1nXDKZwGB-fVD");
 const FEEDS = {
   pld: { file: "pld-opportunities.json", id: "pld-nz", title: "Upcoming PLD in New Zealand", cats: { teaching: "Teaching and learning", science: "Science" } },
-  enr: { file: "enrichment-opportunities.json", id: "enr-nz", title: "Science opportunities for students in New Zealand", cats: { competition: "Competitions", programme: "Programmes and camps", event: "Events and talks", award: "Scholarships and awards" } },
+  enr: { file: "enrichment-opportunities.json", id: "enr-nz", title: "Competitions we can enter students in", cats: { general: "General science", biology: "Biology", chemistry: "Chemistry", physics: "Physics", earth: "Earth and space" } },
 };
 function feedHTML(key) {
   const F = state.feeds[key], C = FEEDS[key];
@@ -995,7 +997,11 @@ function feedHTML(key) {
 function loadFeeds() {
   for (const [key, C] of Object.entries(FEEDS))
     fetch(C.file, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).then((d) => { if (d && Array.isArray(d.items)) { state.feeds[key] = d; render(); } }).catch(() => {});
+  fetch("drive-photos.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).then((d) => { if (d && Array.isArray(d.items)) { state.drivePhotos = d.items.filter((x) => x && /^[\w-]{20,}$/.test(x.id || "")); render(); } }).catch(() => {});
 }
+/* Drive photos are shown straight from Drive, so only people signed in to a school Google account that can open the folder see them.
+   If the browser blocks them (for example Safari blocking Google sign-in cookies), the carousel is replaced by a link to the folder. */
+document.addEventListener("error", (e) => { if (e.target && e.target.dataset && e.target.dataset.drive !== undefined && !state.drivePhotoFail) { state.drivePhotoFail = true; render(); } }, true);
 function renderPLD(d) {
   const mine = state.pld.slice().sort((a, b) => b.createdAt - a.createdAt);
   const internal = mine.filter((x) => x.kind !== "External course");
@@ -1023,7 +1029,7 @@ const blobUrl = (id) => (state.fbMode ? (/^[\w-]{10,100}$/.test(String(id)) ? fb
 function carouselHTML(slides, { big = false, auto = false, label = "Photos" } = {}) {
   const n = slides.length;
   return `<div class="car ${big ? "big" : ""}" ${auto && n > 1 ? 'data-auto="1"' : ""} role="region" aria-roledescription="carousel" aria-label="${esc(label)}">
-    <div class="car-track" tabindex="0">${slides.map((sl, i) => `<figure class="car-slide" aria-label="${i + 1} of ${n}"><img src="${sl.src}" alt="${esc(sl.alt || sl.caption || "Enrichment photo")}" loading="${i ? "lazy" : "eager"}">${sl.caption ? `<figcaption><b>${esc(sl.caption)}</b>${sl.sub ? `<span>${esc(sl.sub)}</span>` : ""}</figcaption>` : ""}</figure>`).join("")}</div>
+    <div class="car-track" tabindex="0">${slides.map((sl, i) => `<figure class="car-slide" aria-label="${i + 1} of ${n}"><img src="${sl.src}"${sl.drive ? " data-drive" : ""} referrerpolicy="no-referrer" alt="${esc(sl.alt || sl.caption || "Enrichment photo")}" loading="${i ? "lazy" : "eager"}">${sl.caption ? `<figcaption><b>${esc(sl.caption)}</b>${sl.sub ? `<span>${esc(sl.sub)}</span>` : ""}</figcaption>` : ""}</figure>`).join("")}</div>
     ${n > 1 ? `<button class="car-btn prev" data-car="-1" aria-label="Previous photo">‹</button><button class="car-btn next" data-car="1" aria-label="Next photo">›</button>
     <div class="car-dots">${slides.map((_, i) => `<button data-car-dot="${i}" aria-label="Photo ${i + 1}" aria-current="${i === 0}"></button>`).join("")}</div>` : ""}
   </div>`;
@@ -1053,8 +1059,14 @@ function renderEnrichment(d) {
   const posts = state.enr.slice().sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")) || b.createdAt - a.createdAt);
   const legacy = state.opps.filter((x) => x.kind === "Happening at St Peter's");
   const opps = state.opps.filter((x) => x.kind !== "Happening at St Peter's").sort((a, b) => String(a.closes || "9999").localeCompare(String(b.closes || "9999")));
-  const slides = posts.flatMap((p) => (Array.isArray(p.photos) ? p.photos : []).map((id) => ({ src: blobUrl(id), caption: p.title, sub: [p.subject, p.years, p.date ? fmtDay(p.date) : ""].filter(Boolean).join(" · ") }))).filter((x) => x.src).slice(0, 24);
-  const hero = slides.length ? carouselHTML(slides, { big: true, auto: true, label: "Latest enrichment photos" })
+  const drive = state.drivePhotoFail ? [] : (state.drivePhotos || []).slice().sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")))
+    .map((x) => ({ src: `https://drive.google.com/thumbnail?id=${encodeURIComponent(x.id)}&sz=w1600`, drive: true, caption: x.album || "Science enrichment", sub: [x.sub, x.date ? fmtDay(x.date) : ""].filter(Boolean).join(" · ") }));
+  const slides = [...posts.flatMap((p) => (Array.isArray(p.photos) ? p.photos : []).map((id) => ({ src: blobUrl(id), caption: p.title, sub: [p.subject, p.years, p.date ? fmtDay(p.date) : ""].filter(Boolean).join(" · ") }))).filter((x) => x.src).slice(0, 24), ...drive].slice(0, 48);
+  const folderLink = `<a class="btn small" href="${ENR_PHOTO_FOLDER}" target="_blank" rel="noopener">Science Enrichment photos on Drive ${svg("ext", "ext")}</a>`;
+  const photoNote = state.drivePhotoFail && (state.drivePhotos || []).length ? `<p class="feed-note" style="margin-top:8px">Some photos from Drive couldn't be shown in this browser. Sign in to your school Google account, or open them on Drive. ${folderLink}</p>`
+    : (state.drivePhotos || []).length ? `<p class="feed-note" style="margin-top:8px">Includes photos from the Science Enrichment folder on Drive, refreshed weekly. ${folderLink}</p>` : "";
+  const hero = slides.length ? carouselHTML(slides, { big: true, auto: true, label: "Latest enrichment photos" }) + photoNote
+    : state.drivePhotoFail && (state.drivePhotos || []).length ? `<div class="car-empty">${svg("photo")}<strong>The enrichment photos couldn't be shown in this browser</strong><span>They're shown straight from Drive, so you need to be signed in to your school Google account. Some browsers, such as Safari, block this.</span>${folderLink}</div>`
     : `<div class="car-empty">${svg("photo")}<strong>Photos from enrichment will appear here</strong><span>Post what your students are doing and add photos. The newest photos show here first.</span>${state.forms.enrForm ? "" : `<button class="btn primary small" data-open="enrForm">+ Post an activity</button>`}</div>`;
   const oppForm = state.forms.oppForm ? genericForm("oppForm", [
     { name: "title", label: "Title", req: true, ph: "e.g. NZ Junior Science Olympiad" },
@@ -1063,7 +1075,7 @@ function renderEnrichment(d) {
     { name: "years", label: "Year levels (optional)", ph: "e.g. Years 9–10" },
     { name: "closes", label: "Entries close (optional)", type: "date" },
     { name: "desc", label: "Details (optional)", area: true },
-  ], "Add opportunity") : "";
+  ], "Add competition") : "";
   const postHTML = (p) => {
     const ph = (Array.isArray(p.photos) ? p.photos : []).map((id) => ({ src: blobUrl(id), alt: p.title })).filter((x) => x.src);
     const u = safeUrl(p.url);
@@ -1082,7 +1094,7 @@ function renderEnrichment(d) {
       ${posts.length ? `<div class="posts">${posts.map(postHTML).join("")}</div>` : `<div class="empty"><strong>No activities posted yet</strong>Share clubs, trips, science fair, competitions and student projects, with photos.</div>`}
       ${legacy.length ? `<div class="label" style="margin:16px 0 6px">Earlier listings</div>${listItems("opps", legacy, "")}` : ""}
     </section>
-    <section class="panel"><div class="panel-head"><h2>Opportunities across NZ</h2>${state.forms.oppForm ? "" : `<button class="btn small" data-open="oppForm">+ Add</button>`}</div>${oppForm}
+    <section class="panel"><div class="panel-head"><h2>Competitions added by staff</h2>${state.forms.oppForm ? "" : `<button class="btn small" data-open="oppForm">+ Add</button>`}</div>${oppForm}
       ${opps.length ? `<div class="label" style="margin-bottom:6px">Added by staff</div>${listItems("opps", opps, "")}<div class="label" style="margin:16px 0 6px">Annual competitions</div>` : ""}
       ${listItems(null, NZ_OPPS, "")}
       <p class="label" style="margin-top:12px;text-transform:none;letter-spacing:0">Timings are typical. Check each organiser's site for this year's dates.</p>

@@ -1,21 +1,8 @@
 {
- "updated": "2026-12-06T01:01:42+00:00",
+ "updated": "2026-12-06T01:02:19+00:00",
  "items": [
   {
-   "cat": "programme",
-   "title": "Summer Start 2027",
-   "provider": "University of Auckland",
-   "years": "School leavers",
-   "date": "2027-01-06",
-   "end": "2027-02-12",
-   "where": "Auckland",
-   "cost": "",
-   "closes": "2026-12-08",
-   "url": "https://www.auckland.ac.nz/en/study/study-options/undergraduate-study-options/preparation-and-foundation-programmes/kokiri-raumati-summer-programmes/summer-start.html",
-   "desc": "Six-week programme where school leavers complete one university course before first year; applicants are considered for Kōkiri Raumati fee scholarships."
-  },
-  {
-   "cat": "competition",
+   "cat": "biology",
    "title": "Brain Bee Challenge 2027 – Round 1",
    "provider": "Australasian Neuroscience Society / Education Perfect",
    "years": "Year 11",
@@ -28,7 +15,7 @@
    "desc": "Free 40-minute online neuroscience test sat at school during March. Top scorers go on to further rounds and the international Brain Bee."
   },
   {
-   "cat": "competition",
+   "cat": "biology",
    "title": "NZIBO Selection Exam for Practical Training Camp",
    "provider": "NZ International Biology Olympiad",
    "date": "2027-03-03",
@@ -40,33 +27,7 @@
    "desc": "For students already in the 2026/27 tutorial programme: this exam picks who attends the April camp and trials for the International Biology Olympiad."
   },
   {
-   "cat": "programme",
-   "title": "Elaine P. Snowden Astronomy School 2027",
-   "provider": "University of Canterbury",
-   "years": "Year 13 (exceptional Year 12)",
-   "date": "2027-04-11",
-   "end": "2027-04-16",
-   "where": "Christchurch / Lake Tekapo",
-   "cost": "Free",
-   "closes": "2027-02-14",
-   "url": "https://www.canterbury.ac.nz/news-and-events/regular-events/elaine-p-snowden-astronomy-school",
-   "desc": "Free residential astronomy school for 20 students, including two nights at Mt John Observatory. Applications open 15 January 2027."
-  },
-  {
-   "cat": "event",
-   "title": "Te Rā Tūhura | Year 12 Discovery Day 2027",
-   "provider": "University of Canterbury",
-   "years": "Year 12",
-   "date": "2027-06-10",
-   "end": "",
-   "where": "Christchurch",
-   "cost": "",
-   "closes": "",
-   "url": "https://www.canterbury.ac.nz/news-and-events/regular-events/year-12-discovery-day",
-   "desc": "Campus day for Year 12 students from Christchurch and Canterbury considering study at UC (save-the-date)."
-  },
-  {
-   "cat": "competition",
+   "cat": "physics",
    "title": "International Young Physicists' Tournament 2027 / Team NZ selection",
    "provider": "NZ Young Physicists' Trust",
    "date": "2027-07-05",
@@ -78,45 +39,7 @@
    "desc": "Auckland hosts IYPT 2027. Registrations are open for 5 Team NZ places, chosen through a summer project and a 12-minute video."
   },
   {
-   "cat": "event",
-   "title": "Catalyst 2027",
-   "provider": "University of Auckland",
-   "years": "Year 12",
-   "date": "2027-07-08",
-   "end": "2027-07-09",
-   "where": "Auckland",
-   "cost": "Free",
-   "closes": "",
-   "url": "https://response.auckland.ac.nz/catalyst",
-   "desc": "Free two-day programme of taster lectures and panels by top researchers for high-achieving Year 12 students."
-  },
-  {
-   "cat": "event",
-   "title": "NZ International Science Festival 2027",
-   "provider": "NZ International Science Festival (Scifest)",
-   "date": "2027-07-09",
-   "end": "2027-07-18",
-   "where": "Dunedin",
-   "cost": "",
-   "closes": "",
-   "url": "https://www.cityofliterature.co.nz/whats-on/new-zealand-international-science-festival",
-   "desc": "Dunedin's science festival of shows, workshops, exhibitions, talks, walks and tours, now a full annual festival."
-  },
-  {
-   "cat": "programme",
-   "title": "London International Youth Science Forum 2027",
-   "provider": "LIYSF",
-   "years": "Ages 16–21",
-   "date": "2027-07-18",
-   "end": "2027-07-31",
-   "where": "London, UK",
-   "cost": "£3,450",
-   "closes": "2027-05-30",
-   "url": "https://www.liysf.org.uk/liysf-participation/booking-forms",
-   "desc": "14-day international STEM programme at Imperial College London; places allocated first come, first served, flights not included."
-  },
-  {
-   "cat": "competition",
+   "cat": "general",
    "title": "ICAS Science 2027",
    "provider": "ICAS Assessments",
    "date": "2027-08-02",
@@ -128,7 +51,7 @@
    "desc": "International school assessment in Science and other subjects, entered through schools; ICAS 2027 runs 2–27 August."
   },
   {
-   "cat": "competition",
+   "cat": "chemistry",
    "title": "NZ Chemistry Olympiad (NZChO)",
    "provider": "NZ Chemistry Olympiad / University of Canterbury",
    "years": "Year 12 and below",
@@ -141,7 +64,7 @@
    "desc": "Test based on NCEA Level 2 Chemistry that selects the training group for the International Chemistry Olympiad; 2027 dates not yet posted."
   },
   {
-   "cat": "competition",
+   "cat": "physics",
    "title": "NZ Physics & Maths Competition / NZ Physics Olympiad",
    "provider": "NZPMC",
    "years": "Years 9–13",
@@ -154,7 +77,7 @@
    "desc": "Annual competition with an online Round 1 and in-person finals in four centres, Junior and Senior divisions; 2027 dates not yet posted."
   },
   {
-   "cat": "competition",
+   "cat": "biology",
    "title": "NZIBO 2027–28 Programme Registration",
    "provider": "NZ International Biology Olympiad",
    "years": "Years 7–13",
@@ -165,44 +88,6 @@
    "closes": "",
    "url": "https://nzibo.org/registration/",
    "desc": "Registration opens in June 2027 for any NZ secondary student; the entrance exam in Term 3 leads to an online tutorial programme."
-  },
-  {
-   "cat": "award",
-   "title": "Prime Minister's Future Scientist Prize",
-   "provider": "Royal Society Te Apārangi",
-   "date": "",
-   "end": "",
-   "where": "Nationwide",
-   "cost": "Free",
-   "closes": "",
-   "url": "https://pmscienceprizes.org.nz/the-prime-ministers-future-scientist-prize/",
-   "desc": "Annual prize for an outstanding science project by a student, judged on a report and video; 2027 dates to be confirmed."
-  },
-  {
-   "cat": "award",
-   "title": "Science Scholars Programme (2027 intake)",
-   "provider": "University of Auckland",
-   "years": "School leavers",
-   "date": "",
-   "end": "",
-   "where": "Auckland",
-   "cost": "",
-   "closes": "2027-01-31",
-   "url": "https://www.auckland.ac.nz/en/science/study-with-us/science-scholars-programme/how-to-apply.html",
-   "desc": "Enrichment programme for curious school leavers starting a BSc in 2027. The essay can also be considered for the Strive Towards Science Award."
-  },
-  {
-   "cat": "award",
-   "title": "Young Scholars Programme (Semester One 2027)",
-   "provider": "University of Auckland",
-   "years": "Year 13",
-   "date": "",
-   "end": "",
-   "where": "Auckland",
-   "cost": "Free (first course)",
-   "closes": "2026-12-08",
-   "url": "https://www.auckland.ac.nz/en/study/study-options/undergraduate-study-options/young-scholars-programme.html",
-   "desc": "Year 13 students take a university course such as CHEM 120 or MATHS 199 free alongside school. Semester One applications usually close 8 December."
   }
  ]
 }
