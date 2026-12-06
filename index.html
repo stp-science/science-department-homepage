@@ -321,6 +321,8 @@ details.units li { display: grid; grid-template-columns: 1fr auto; align-items: 
 .idea h3 { font-family: var(--font-body); font-size: 17px; font-weight: 700; }
 .idea p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px; }
 .idea .sub { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-top: 4px; }
+.rules { margin: 0; padding-left: 1.4em; display: grid; gap: 8px; font-size: 16px; }
+.rules li::marker { color: var(--scarlet-ink); font-weight: 700; }
 .idea .safety { background: var(--chip); border-left: 3px solid #d39b2a; padding: 6px 10px; border-radius: 6px; font-size: 14px; }
 .idea .meta { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: 13px; color: var(--muted); }
 .subhead { font-size: 22px; margin: 36px 0 14px; }
@@ -559,8 +561,8 @@ const DEST = [
   { id: "physics", n: "4", sym: "Ph", name: "Physics", desc: "Senior Physics courses", cat: "subject", page: true,
     blurb: "Senior Physics: Wayground, then assessments, outlines, calendars and resources for each course, and department documents." },
   { id: "practicals", n: "P", sym: "Pr", name: "Practicals", desc: "Risk assessments and practical ideas", cat: "subject", page: true,
-    blurb: "The risk assessment site, lab safety documents, and a board where staff share practicals that worked for each year group." },
-  { id: "feedback", n: "F", sym: "Fb", name: "Unit feedback", desc: "Junior unit WWW / EBI", cat: "subject", page: true,
+    blurb: "The risk assessment site, the rules for ordering practicals, and a board where staff share practicals that worked for each year group." },
+  { id: "feedback", n: "F", sym: "Fb", name: "Unit feedback", desc: "Junior unit WWW / EBI", cat: "subject", page: true, noTile: true,
     blurb: "What went well and even better if, for each Learning Focus and assessment in every Junior Science unit." },
   { id: "pld", n: "5", sym: "Pd", name: "PLD", desc: "Our latest PLD and external courses", cat: "staff", page: true,
     blurb: "Resources from our most recent professional learning, plus PLD on offer from outside providers." },
@@ -618,7 +620,7 @@ const state = {
   db: null, user: null, me: null, canEdit: false, shared: false, ready: false,
   links: { ...DEFAULT_LINKS, ...lsGet("sp-links", {}) },
   notices: [], events: [], opps: [], pld: [], fb: [], enr: [], prac: [], pracYear: "all", pracUnit: "", pracFormYear: "", names: {}, assets: null, pendingFiles: [], pendingPreviews: [], enrStatus: "", fbYear: "all", fbUnit: "", fbPrefill: "",
-  noticeFilter: "all", weekOff: 0, editing: false, forms: {}, hidden: lsGet("sp-hidden", []), customising: false, staffOpen: false, fbMode: false, fbReady: false, calMsg: "", photos: {}, myName: "", authError: "", staffList: [], school: [], schoolSync: 0, calOff: lsGet("sp-caloff", []),
+  noticeFilter: "all", weekOff: 0, editing: false, forms: {}, hidden: lsGet("sp-hidden", []), customising: false, staffOpen: false, fbMode: false, fbReady: false, pracRules: lsGet("sp-pracRules", ""), calMsg: "", photos: {}, myName: "", authError: "", staffList: [], school: [], schoolSync: 0, calOff: lsGet("sp-caloff", []),
 };
 
 /* Firebase back end for the GitHub-hosted copy (see SETUP.md). Paste the web app config from the
@@ -713,7 +715,7 @@ function setHidden(arr) { state.hidden = [...new Set(arr)].filter((id) => DEST.s
 function customiseHTML() {
   const hidden = new Set(state.hidden);
   if (!state.customising) {
-    const shown = DEST.filter((d) => !hidden.has(d.id));
+    const shown = DEST.filter((d) => !d.noTile && !hidden.has(d.id));
     return `<nav class="table" aria-label="Science Hub destinations">${shown.map(tileHTML).join("")}</nav>
       ${hidden.size ? `<p class="hidden-note">${hidden.size} tile${hidden.size > 1 ? "s" : ""} hidden on this device · <button data-customise="on">Change</button> · <button data-showall>Show all</button></p>` : ""}`;
   }
@@ -725,7 +727,7 @@ function customiseHTML() {
       <button class="btn ghost small" data-showall>Show all</button>
       <button class="btn primary small" data-customise="off">Done</button>
     </div>
-    <nav class="table customising" aria-label="Choose tiles to show">${DEST.map((d) => `<div class="el-wrap ${hidden.has(d.id) ? "off" : ""}">
+    <nav class="table customising" aria-label="Choose tiles to show">${DEST.filter((d) => !d.noTile).map((d) => `<div class="el-wrap ${hidden.has(d.id) ? "off" : ""}">
       <label class="el-toggle"><input type="checkbox" data-tilehide="${d.id}" ${hidden.has(d.id) ? "" : "checked"}> ${hidden.has(d.id) ? "Hidden" : "Shown"}</label>
       ${tileHTML(d)}</div>`).join("")}</nav>
     <p class="hidden-note">Your choice is saved in this browser only, so it won't change what other staff see. Hidden pages are still reachable from search.</p>`;
@@ -1113,6 +1115,16 @@ function renderFeedback() {
 
 const PRAC_YEARS = ["7", "8", "9", "10", "11", "12", "13"];
 const LAB_SAFETY = gFolder("12uB-S46JIJmcam-Rp4w5hdLzdFtROjyb");
+function pracRulesHTML() {
+  const rules = String(state.pracRules || "").split("\n").map((l) => l.replace(/^\s*(?:[-•*]|\d+[.)])\s*/, "").trim()).filter(Boolean);
+  const edit = state.canEdit && state.forms.rulesForm;
+  const body = edit ? `<form class="add" id="rulesForm"><label>One rule per line<textarea id="pr-rules" rows="8" maxlength="4000" placeholder="e.g. Order practicals by Wednesday of the week before">${esc(state.pracRules || "")}</textarea></label>
+      <div class="form-error" id="rulesForm-err" hidden></div>
+      <div class="form-actions"><button type="button" class="btn ghost" data-cancel="rulesForm">Cancel</button><button class="btn primary">Save rules</button></div></form>`
+    : rules.length ? `<ol class="rules">${rules.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>`
+    : `<div class="empty"><strong>No ordering rules added yet</strong>${state.canEdit ? "Choose <b>Edit rules</b> to add them." : "The Head of Faculty will add them here."}</div>`;
+  return `<section class="panel" id="ordering" style="margin-top:28px"><div class="panel-head"><h2>Rules for ordering practicals</h2>${state.canEdit && !edit ? `<button class="btn small" data-open="rulesForm">Edit rules</button>` : ""}</div>${body}</section>`;
+}
 function renderPracticals(d) {
   const ra = safeUrl(state.links.riskassess);
   const raInner = `<span class="ic">${svg("assessments")}</span><h3>Risk assessment site</h3><p>Look up or complete the risk assessment before running a practical.</p>`;
@@ -1152,9 +1164,9 @@ function renderPracticals(d) {
       <div class="meta">${u ? `<a href="${esc(u)}" target="_blank" rel="noopener" style="font-weight:600;color:var(--scarlet-ink)">Worksheet / link ${svg("ext", "ext")}</a>` : ""}${authorName(x) ? `<span>Shared by ${esc(authorName(x))}</span>` : ""}${canDelete(x) ? `<button class="btn ghost small" data-del="prac" data-id="${esc(x.id)}">Remove</button>` : ""}</div>
     </article>`; }).join("");
   return heroHTML(d) + `<div class="cards">${raCard}
-      <a class="card" href="${LAB_SAFETY}" target="_blank" rel="noopener"><span class="ic">${svg("resources")}</span><h3>Lab safety documents</h3><p>Lab rules, safety procedures and documents on the department Drive.</p><span class="go">Open ${svg("ext", "ext")}</span></a>
       <button class="card jump" data-open="pracForm"><span class="ic">${svg("sequence")}</span><h3>Share a practical</h3><p>Add a practical that worked well so others can use it with their classes.</p><span class="go">Add to the board ${svg("arrow", "ext")}</span></button>
     </div>
+    ${pracRulesHTML()}
     <h2 class="subhead" id="board">Practical ideas board</h2>
     ${storageNote()}
     <div class="filters" role="group" aria-label="Filter by year group"><button class="chip" data-pyear="all" aria-pressed="${y === "all"}">All (${state.prac.length})</button>${PRAC_YEARS.map((k) => `<button class="chip" data-pyear="${k}" aria-pressed="${y === k}">Year ${k}${counts[k] ? ` (${counts[k]})` : ""}</button>`).join("")}</div>
@@ -1234,6 +1246,13 @@ document.addEventListener("submit", async (e) => {
   e.preventDefault();
   const f = e.target; const val = (id) => ($(id)?.value || "").trim();
   try {
+    if (f.id === "rulesForm") {
+      if (!state.canEdit) return;
+      const text = ($("#pr-rules")?.value || "").slice(0, 4000);
+      if (state.fbMode && state.db) await state.db.doc("settings/pracRules").set({ text, updatedAt: Date.now(), by: state.me || "" });
+      else lsSet("sp-pracRules", text);
+      state.pracRules = text; state.forms.rulesForm = false; render(); return;
+    }
     if (f.id === "noticeForm") {
       const title = val("#n-title"); if (!title) return showErr("#n-err", "Give the notice a title.");
       await addItem("notices", { title, body: val("#n-body"), category: val("#n-cat"), expires: val("#n-exp") || null });
@@ -1349,7 +1368,7 @@ setInterval(() => {
 /* ---------- search ---------- */
 function searchIndex() {
   const out = [];
-  for (const d of DEST) out.push({ title: d.name, sub: d.desc, kind: "Page", sym: d.sym, cat: d.cat, href: d.page ? "#" + d.id : safeUrl(state.links[d.link]) || "#home", ext: !d.page, words: d.blurb || "" });
+  for (const d of DEST.filter((x) => !x.noTile)) out.push({ title: d.name, sub: d.desc, kind: "Page", sym: d.sym, cat: d.cat, href: d.page ? "#" + d.id : safeUrl(state.links[d.link]) || "#home", ext: !d.page, words: d.blurb || "" });
   for (const d of DEST.filter((x) => x.cat === "subject")) for (const t of tilesFor(d)) {
     const u = safeUrl(state.links[`${d.id}.${t.key}`]);
     out.push({ title: `${d.name} ${t.name.toLowerCase()}`, sub: t.desc, kind: d.name, sym: d.sym, cat: d.cat, href: u || "#" + d.id, ext: !!u, words: t.key });
@@ -1388,7 +1407,6 @@ function searchIndex() {
   for (const x of state.pld) out.push({ title: x.title, sub: x.desc || x.kind, kind: "PLD", sym: "Pd", cat: "staff", href: safeUrl(x.url) || "#pld", ext: !!safeUrl(x.url) });
   for (const x of PLD_PROVIDERS) out.push({ title: x.title, sub: x.desc, kind: "PLD provider", sym: "Pd", cat: "staff", href: x.url, ext: true });
   out.push({ title: "Risk assessment site", sub: "Risk assessments for practicals", kind: "Practicals", sym: "Pr", cat: "subject", href: safeUrl(state.links.riskassess) || "#practicals", ext: !!safeUrl(state.links.riskassess), words: "risk assess assessment safety practical lab" });
-  out.push({ title: "Lab safety documents", sub: "Department Drive", kind: "Practicals", sym: "Pr", cat: "subject", href: LAB_SAFETY, ext: true, words: "lab safety rules" });
   for (const x of state.prac) out.push({ title: x.title, sub: `Year ${x.year}${x.topic ? " · " + x.topic : ""}${x.desc ? " · " + x.desc : ""}`, kind: "Practical", sym: "Pr", cat: "subject", href: "#practicals", words: `practical experiment year ${x.year} y${x.year} unit ${x.unit || ""} ${x.subject || ""} ${x.equip || ""}` });
   for (const x of state.enr) out.push({ title: x.title, sub: x.desc || x.subject || "", kind: "Enrichment", sym: "En", cat: "school", href: "#enrichment", words: `${x.subject || ""} ${x.years || ""} enrichment activity photos` });
   for (const x of [...state.opps, ...NZ_OPPS]) out.push({ title: x.title, sub: x.desc || x.subject || "", kind: "Enrichment", sym: "En", cat: "school", href: safeUrl(x.url) || "#enrichment", ext: !!safeUrl(x.url), words: `${x.subject || ""} ${x.years || ""} competition` });
@@ -1514,6 +1532,7 @@ async function connectFirebase() {
     for (const [key, path] of Object.entries(COLLECTIONS)) {
       unsubs.push(db.collection(path).onSnapshot((snap) => { state[key] = snap.docs.map((d) => ({ id: d.id, ...d.data() })); render(); }, () => {}));
     }
+    unsubs.push(db.doc("settings/pracRules").onSnapshot((d) => { state.pracRules = (d.exists && d.data().text) || ""; render(); }, () => {}));
     unsubs.push(db.collection("calendar").onSnapshot((snap) => setSchool(snap.docs.map((d) => d.data())), () => {}));
     if (admin) unsubs.push(db.collection("staff").onSnapshot((snap) => { state.staffList = snap.docs.map((d) => d.id).sort(); render(); }, () => {}));
     render(); authBox();
