@@ -528,15 +528,16 @@ const DEFAULT_LINKS = {
   "riskassess": "https://www.riskassess.co.nz/",             // Risk assessment site                // Planner programme (built by a staff member)
   "pgc": "",                    // PGC system (built by a staff member)
   "retrieval": "https://stp-science.github.io/retrieval-starter-builder/2027/", // Retrieval practice builder
-  "junior.assessments": "", "junior.resources": JUNIOR.root, "junior.student": "https://stp-science.github.io/stp-junior-science-homepage/#home", "junior.calendar": "", "junior.sequence": JUNIOR.planning[0].url, "junior.wayground": "https://wayground.com/",
-  "biology.assessments": SENIOR.biology.assessments, "biology.resources": SENIOR.biology.root, "biology.calendar": "", "biology.sequence": SENIOR.biology.sequence, "biology.wayground": "https://wayground.com/",
-  "chemistry.assessments": SENIOR.chemistry.assessments, "chemistry.resources": SENIOR.chemistry.root, "chemistry.calendar": "", "chemistry.sequence": SENIOR.chemistry.sequence, "chemistry.wayground": "https://wayground.com/",
-  "physics.assessments": SENIOR.physics.assessments, "physics.resources": SENIOR.physics.root, "physics.calendar": "", "physics.sequence": SENIOR.physics.sequence, "physics.wayground": "https://wayground.com/",
+  "junior.assessments": "", "junior.resources": JUNIOR.root, "junior.student": "https://stp-science.github.io/stp-junior-science-homepage/#home", "junior.calendar": "", "junior.sequence": JUNIOR.planning[0].url, "junior.wayground": "https://wayground.com/", "junior.selftest": "https://stp-science.github.io/retrieval-starter-builder/student/",
+  "biology.assessments": SENIOR.biology.assessments, "biology.resources": SENIOR.biology.root, "biology.calendar": "", "biology.sequence": SENIOR.biology.sequence, "biology.wayground": "https://wayground.com/", "biology.selftest": "https://stp-science.github.io/retrieval-starter-builder/student/",
+  "chemistry.assessments": SENIOR.chemistry.assessments, "chemistry.resources": SENIOR.chemistry.root, "chemistry.calendar": "", "chemistry.sequence": SENIOR.chemistry.sequence, "chemistry.wayground": "https://wayground.com/", "chemistry.selftest": "https://stp-science.github.io/retrieval-starter-builder/student/",
+  "physics.assessments": SENIOR.physics.assessments, "physics.resources": SENIOR.physics.root, "physics.calendar": "", "physics.sequence": SENIOR.physics.sequence, "physics.wayground": "https://wayground.com/", "physics.selftest": "https://stp-science.github.io/retrieval-starter-builder/student/",
 };
 
 const ICONS = {
   assessments: '<path d="M9 3h6l1 2h3v16H5V5h3z"/><path d="m9 13 2 2 4-4"/>',
   resources: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M8 7h7"/>',
+  selftest: '<path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/><path d="m9 12 2 2 4-4"/>',
   wayground: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 10 1.5 1.5L11 9M7 15.5 8.5 17 11 14.5M14 10h4M14 16h4"/>',
   student: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
   calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
@@ -554,14 +555,15 @@ const SUBJECT_TILES = [
   { key: "calendar", name: "Calendar", desc: "Key dates, assessment weeks and trips for this course." },
   { key: "sequence", name: "Teaching sequence", desc: "Unit order, timings and learning outcomes for the year." },
   { key: "wayground", name: "Wayground", desc: "Online quizzes and assessments set on Wayground." },
+  { key: "selftest", name: "Student self-test", desc: "Retrieval practice questions with answers that students use for homework, Years 7–13." },
 ];
-/* Top row: Junior has the student website and Wayground; senior subjects have Wayground. Everything else is under each year group or course. */
-const tilesFor = (d) => SUBJECT_TILES.filter((t) => (d.id === "junior" ? ["student", "wayground"] : ["biology", "chemistry", "physics"].includes(d.id) ? ["wayground"] : []).includes(t.key));
+/* Top row: Junior has the student website, Wayground and the student self-test; senior subjects have Wayground and the self-test. Everything else is under each year group or course. */
+const tilesFor = (d) => SUBJECT_TILES.filter((t) => (d.id === "junior" ? ["student", "wayground", "selftest"] : ["biology", "chemistry", "physics"].includes(d.id) ? ["wayground", "selftest"] : []).includes(t.key));
 
 /* Destinations. n = keyboard shortcut, shown like an atomic number. */
 const DEST = [
   { id: "junior", n: "1", sym: "Js", name: "Junior Science", desc: "Years 7–10 science", cat: "subject", page: true,
-    blurb: "Everything for teaching Junior Science: the student website and Wayground, then assessments, calendars and resources for each year group." },
+    blurb: "Everything for teaching Junior Science: the student website, Wayground and the student self-test, then assessments, calendars and resources for each year group." },
   { id: "biology", n: "2", sym: "Bi", name: "Biology", desc: "Senior Biology courses", cat: "subject", page: true,
     blurb: "Senior Biology: Wayground, then assessments, outlines, calendars and resources for each course, and department documents." },
   { id: "chemistry", n: "3", sym: "Ch", name: "Chemistry", desc: "Senior Chemistry courses", cat: "subject", page: true,
@@ -1484,7 +1486,7 @@ function searchIndex() {
   for (const x of [...state.opps, ...((state.feeds.enr && state.feeds.enr.items) || [])]) out.push({ title: x.title, sub: x.desc || x.subject || "", kind: "Enrichment", sym: "En", cat: "subject", href: safeUrl(x.url) || "#enrichment", ext: !!safeUrl(x.url), words: `${x.subject || ""} ${x.years || ""} competition` });
   return out;
 }
-const SYN = { assessment: "assessments test exam ncea", calendar: "dates term", sequence: "scheme plan unit", resources: "resource worksheet slides lesson", student: "website site", pgc: "appraisal growth cycle goals", retrieval: "quiz starter recall", planner: "planning", enrichment: "competition olympiad club" };
+const SYN = { assessment: "assessments test exam ncea", calendar: "dates term", sequence: "scheme plan unit", resources: "resource worksheet slides lesson", student: "website site", pgc: "appraisal growth cycle goals", retrieval: "quiz starter recall", selftest: "retrieval student homework revision quiz self test", planner: "planning", enrichment: "competition olympiad club" };
 function search(q) {
   if (gated()) return [];
   const terms = q.toLowerCase().split(/\s+/).filter(Boolean); if (!terms.length) return [];
