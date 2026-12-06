@@ -71,6 +71,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .mast-meta { display: flex; align-items: center; gap: 12px; font: 500 13px var(--font-mono); opacity: .95; flex-wrap: wrap; }
 .mast-meta .btn { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.35); color: #fff; }
 .mast-meta .btn:hover { background: rgba(255,255,255,.22); border-color: #fff; }
+#reportDlg { border: 1px solid var(--line); border-radius: 12px; padding: 20px; width: min(520px, calc(100vw - 32px)); background: var(--surface); color: var(--fg); }
+#reportDlg::backdrop { background: rgba(0,0,0,.45); }
 .mast-meta .btn[aria-pressed="true"] { background: #fff; color: #cf082b; }
 .mast-pattern { position: absolute; right: -40px; top: -30px; width: 360px; height: 360px; opacity: .10; pointer-events: none; }
 
@@ -364,8 +366,19 @@ footer .wrap { padding-block: 20px; display: flex; justify-content: space-betwee
         <span id="today"></span>
         <span id="authBox" class="auth-box"></span>
         <button class="btn small" id="staffToggle" hidden>Staff access</button>
+        <button class="btn small" id="reportBtn" hidden>Report an issue / feedback</button>
       </div>
     </div>
+    <dialog id="reportDlg" aria-labelledby="reportH">
+      <form id="reportForm" class="add" style="margin:0">
+        <h2 id="reportH" style="margin:0">Report an issue or give feedback</h2>
+        <p style="margin:0;color:var(--muted)">This goes by email to the Head of Faculty. Your school Gmail opens with the message ready: just press Send.</p>
+        <label>Type<select id="rp-type"><option>Something isn't working</option><option>A link is wrong or broken</option><option>Idea or feedback</option></select></label>
+        <label>Details<textarea id="rp-msg" rows="5" maxlength="2000" required placeholder="What happened, or what would make the hub better?"></textarea></label>
+        <div class="form-error" id="rp-err" hidden></div>
+        <div class="form-actions"><button type="button" class="btn ghost" id="rp-cancel">Cancel</button><button class="btn primary">Open email to send</button></div>
+      </form>
+    </dialog>
     <div class="search" role="search">
       <svg class="s-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
       <label class="sr" for="q">Search the Science Hub</label>
@@ -743,6 +756,9 @@ function renderHome() {
     <ul class="staff-list">${state.staffList.map((e) => `<li>${esc(e)} <button class="btn ghost small" data-unstaff="${esc(e)}" aria-label="Remove ${esc(e)}">Remove</button></li>`).join("") || "<li>No staff added yet</li>"}</ul>
     <form class="add" id="staffForm" style="margin:0" novalidate><div class="row"><label>Add staff emails (one, or paste a whole list)<textarea id="st-email" rows="3" placeholder="name@${STAFF_DOMAIN}, or paste a list copied from an email" required></textarea></label></div>
     <div class="form-error" id="staffForm-err" ${state.staffMsg ? "" : "hidden"}>${esc(state.staffMsg || "")}</div><div class="form-actions"><button class="btn primary small">Add to staff list</button></div></form>
+    <h3 style="margin:22px 0 6px">Issue and feedback emails</h3>
+    <p style="margin:0 0 10px;color:var(--muted)">Where the <b>Report an issue / feedback</b> button sends messages. Kept in the hub's staff-only settings, not on the public page.</p>
+    <form class="add" id="reportToForm" style="margin:0"><div class="row"><label>Send to<input id="rt-email" type="email" required value="${esc(state.reportTo || "")}" placeholder="name@${STAFF_DOMAIN}"></label></div><div class="form-actions"><button class="btn primary small">Save</button></div></form>
     <h3 style="margin:22px 0 6px">Calendar data</h3>
     <p style="margin:0 0 10px;color:var(--muted)">${state.schoolSync ? `Loaded, last updated ${fmtAgo(state.schoolSync)}.` : "No calendar loaded yet."} Upload the calendar file Claude sends you to update This week / Next week for all staff.</p>
     <label class="btn small" style="cursor:pointer">Upload calendar file<input type="file" id="cal-file" accept=".json,application/json" hidden></label>
@@ -1341,6 +1357,11 @@ document.addEventListener("submit", async (e) => {
       await addItem("events", { title, date, time: val("#e-time"), where: val("#e-where"), who: val("#e-who"), notes: val("#e-notes") });
       state.forms.event = false; state.weekOff = weekOffsetOf(date);
       toast(`Event added for ${fmtDay(date)}`);
+    } else if (f.id === "reportToForm") {
+      const em = val("#rt-email").toLowerCase();
+      if (!/^[a-z0-9._%+\-]+@[a-z0-9.\-]+\.[a-z]+$/.test(em)) return toast("Enter one email address.");
+      await state.db.doc("settings/report").set({ email: em, updatedAt: Date.now(), by: state.me || "" });
+      state.reportTo = em; toast("Feedback email saved");
     } else if (f.id === "staffForm") {
       state.staffMsg = "";
       const found = [...new Set((val("#st-email").toLowerCase().match(/[a-z0-9._%+\-]+@[a-z0-9.\-]+\.[a-z]+/g) || []))];
@@ -1426,6 +1447,19 @@ document.addEventListener("change", async (e) => {
 
 function goHomeTo(id) { if (route() !== "home") location.hash = "home"; else render(); setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" }), 80); }
 function setEditing(on) { state.editing = on; $("#editbar").hidden = !on; if (on) goHomeTo("linksPanel"); else render(); }
+// Report an issue / feedback: opens a prefilled school Gmail message to the address in settings/report (set by an admin).
+$("#reportBtn").addEventListener("click", () => { $("#rp-msg").value = ""; $("#rp-err").hidden = true; $("#reportDlg").showModal(); $("#rp-msg").focus(); });
+$("#rp-cancel").addEventListener("click", () => $("#reportDlg").close());
+$("#reportForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const msg = $("#rp-msg").value.trim(); if (!msg) return $("#rp-msg").focus();
+  if (!state.reportTo) { $("#rp-err").textContent = "The feedback email hasn't been set up yet. Please tell the Head of Faculty."; $("#rp-err").hidden = false; return; }
+  const type = $("#rp-type").value, page = route() === "feedback" ? "Unit feedback" : (DEST.find((d) => d.id === route()) || { name: "Home" }).name;
+  const body = `${msg}\n\n---\nPage: ${page} (${location.href})\nFrom: ${state.myName || ""}\nBrowser: ${navigator.userAgent}`;
+  const q = { view: "cm", fs: "1", to: state.reportTo, su: `Science Hub: ${type} (${page} page)`, body };
+  window.open("https://mail.google.com/mail/?" + new URLSearchParams(q), "_blank", "noopener");
+  $("#reportDlg").close(); toast("Your email is ready in a new tab: press Send.");
+});
 $("#staffToggle").addEventListener("click", () => { state.staffOpen = true; goHomeTo("staffPanel"); setTimeout(() => $("#st-email")?.focus({ preventScroll: true }), 400); });
 $("#editDone").addEventListener("click", () => setEditing(false));
 
@@ -1593,7 +1627,7 @@ async function connectFirebase() {
   auth.onAuthStateChanged(async (u) => {
     stop(); state.db = null; state.assets = null; state.me = null; state.canEdit = false; state.staffList = []; setSchool([]); state.photoKey = null; for (const u of Object.values(state.photoUrls)) URL.revokeObjectURL(u); state.photoUrls = {};
     for (const k of Object.keys(COLLECTIONS)) state[k] = [];
-    $("#staffToggle").hidden = true; state.staffOpen = false;
+    $("#staffToggle").hidden = true; $("#reportBtn").hidden = true; state.reportTo = ""; state.staffOpen = false;
     if (!u) { render(); authBox(); return; }
     const em = String(u.email || "").toLowerCase();
     let ok = false, admin = false;
@@ -1607,13 +1641,14 @@ async function connectFirebase() {
       upload: async (blob) => ({ id: (await db.collection("photos").add({ data: await blobToDataUrl(blob), authorId: em, createdAt: Date.now() })).id }),
       delete: (id) => db.collection("photos").doc(id).delete(),
     };
-    $("#staffToggle").hidden = !admin;
+    $("#staffToggle").hidden = !admin; $("#reportBtn").hidden = false;
     for (const [key, path] of Object.entries(COLLECTIONS)) {
       unsubs.push(db.collection(path).onSnapshot((snap) => { state[key] = snap.docs.map((d) => ({ id: d.id, ...d.data() })); render(); }, () => {}));
     }
     loadFeeds();
     unsubs.push(db.doc("settings/photoKey").onSnapshot((d) => { const k = d.exists && d.data().key; if (typeof k === "string" && k !== state.photoKey) { state.photoKey = k; state.photoFail = false; decryptPhotos(); } }, () => {}));
     savePhotoKeyFromLink();
+    unsubs.push(db.doc("settings/report").onSnapshot((d) => { state.reportTo = (d.exists && String(d.data().email || "")) || ""; }, () => {}));
     unsubs.push(db.doc("settings/pracRules").onSnapshot((d) => { state.pracRules = (d.exists && d.data().text) || ""; render(); }, () => {}));
     unsubs.push(db.collection("calendar").onSnapshot((snap) => setSchool(snap.docs.map((d) => d.data())), () => {}));
     if (admin) unsubs.push(db.collection("staff").onSnapshot((snap) => { state.staffList = snap.docs.map((d) => d.id).sort(); render(); }, () => {}));
