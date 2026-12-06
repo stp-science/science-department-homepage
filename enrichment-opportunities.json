@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-06T01:02:19+00:00",
+ "updated": "2026-12-06T01:17:53+00:00",
  "items": [
   {
    "cat": "biology",
@@ -51,6 +51,19 @@
    "desc": "International school assessment in Science and other subjects, entered through schools; ICAS 2027 runs 2–27 August."
   },
   {
+   "cat": "general",
+   "title": "Big Science Competition",
+   "provider": "Australian Science Innovations",
+   "years": "Years 7–12",
+   "date": "",
+   "end": "",
+   "where": "",
+   "cost": "",
+   "closes": "",
+   "url": "https://www.asi.edu.au/programs/big-science-competition/",
+   "desc": "Online science competition open to NZ schools, usually in May; the school registers students and runs it in class."
+  },
+  {
    "cat": "chemistry",
    "title": "NZ Chemistry Olympiad (NZChO)",
    "provider": "NZ Chemistry Olympiad / University of Canterbury",
@@ -62,6 +75,19 @@
    "closes": "",
    "url": "https://www.canterbury.ac.nz/study/academic-study/science/science-outreach-for-schools/chemistry-olympiad",
    "desc": "Test based on NCEA Level 2 Chemistry that selects the training group for the International Chemistry Olympiad; 2027 dates not yet posted."
+  },
+  {
+   "cat": "physics",
+   "title": "NZ Engineering Science Competition",
+   "provider": "University of Auckland",
+   "years": "Years 12–13",
+   "date": "",
+   "end": "",
+   "where": "",
+   "cost": "",
+   "closes": "",
+   "url": "https://www.auckland.ac.nz/en/engineering/about-the-faculty/engineering/engineering-science/new-zealand-engineering-science-competition.html",
+   "desc": "Team problem-solving day applying maths and physics to engineering problems, usually in August; schools enter teams."
   },
   {
    "cat": "physics",
@@ -88,6 +114,32 @@
    "closes": "",
    "url": "https://nzibo.org/registration/",
    "desc": "Registration opens in June 2027 for any NZ secondary student; the entrance exam in Term 3 leads to an online tutorial programme."
+  },
+  {
+   "cat": "chemistry",
+   "title": "NZIC Titration Competition",
+   "provider": "NZ Institute of Chemistry",
+   "years": "Senior",
+   "date": "",
+   "end": "",
+   "where": "",
+   "cost": "",
+   "closes": "",
+   "url": "https://nzic.org.nz",
+   "desc": "Teams of three compete on titration accuracy in regional rounds, usually Term 2; the school enters teams through its local NZIC branch."
+  },
+  {
+   "cat": "general",
+   "title": "Otago Senior Science Quiz",
+   "provider": "University of Otago",
+   "years": "Senior",
+   "date": "",
+   "end": "",
+   "where": "",
+   "cost": "",
+   "closes": "",
+   "url": "https://www.otago.ac.nz/sciences/engagement/outreach/senior-science-quiz",
+   "desc": "Team quiz across biology, chemistry, physics and earth science; the school registers teams, usually closing in Term 2."
   }
  ]
 }

@@ -584,15 +584,6 @@ const DEST = [
 ];
 
 /* Curated external opportunities and PLD providers (static, real organisations). */
-const NZ_OPPS = [
-  { title: "NZ International Biology Olympiad", url: "https://nzibo.org", subject: "Biology", years: "Years 11–12", when: "Selection exam usually Term 2–3", desc: "National programme that selects the four-student NZ team for the International Biology Olympiad." },
-  { title: "NZ Chemistry Olympiad", url: "https://www.canterbury.ac.nz/study/academic-study/science/science-outreach-for-schools/chemistry-olympiad", subject: "Chemistry", years: "Years 11–13", when: "Selection runs through the year", desc: "Training and selection for the NZ team at the International Chemistry Olympiad." },
-  { title: "NZIC Titration Competition", url: "https://nzic.org.nz", subject: "Chemistry", years: "Senior", when: "Regional rounds, usually Term 2", desc: "Teams of three compete on accuracy of practical titrations. Run by the NZ Institute of Chemistry branches." },
-  { title: "Otago Senior Science Quiz", url: "https://www.otago.ac.nz/sciences/engagement/outreach/senior-science-quiz", subject: "General science", years: "Senior", when: "Registrations usually close Term 2", desc: "Team quiz across biology, chemistry, physics and earth science from the University of Otago." },
-  { title: "NZ Engineering Science Competition", url: "https://www.auckland.ac.nz/en/engineering/about-the-faculty/engineering/engineering-science/new-zealand-engineering-science-competition.html", subject: "Physics", years: "Years 12–13", when: "Usually August", desc: "Team problem-solving day applying maths and physics to real engineering problems. University of Auckland." },
-  { title: "Big Science Competition", url: "https://www.asi.edu.au/programs/big-science-competition/", subject: "General science", years: "Years 7–12", when: "Usually May", desc: "Online competition covering biology, chemistry, physics and earth science, open to NZ schools." },
-  { title: "ICAS Science", url: "https://www.icasassessments.com", subject: "General science", years: "Years 3–13", when: "Usually Term 2–3", desc: "Skills-based science assessment with certificates and medals." },
-];
 const PLD_PROVIDERS = [
   { title: "Science Learning Hub – Pokapū Akoranga Pūtaiao", url: "https://www.sciencelearn.org.nz", desc: "Free teacher PLD, webinars and NZ-context resources." },
   { title: "NZ Association of Science Educators (NZASE)", url: "https://nzase.org.nz", desc: "Subject associations, regional events and the SCICON conference." },
@@ -974,25 +965,25 @@ const FEEDS = {
   pld: { file: "pld-opportunities.json", id: "pld-nz", title: "Upcoming PLD in New Zealand", cats: { teaching: "Teaching and learning", science: "Science" } },
   enr: { file: "enrichment-opportunities.json", id: "enr-nz", title: "Competitions we can enter students in", cats: { general: "General science", biology: "Biology", chemistry: "Chemistry", physics: "Physics", earth: "Earth and space" } },
 };
-function feedHTML(key) {
-  const F = state.feeds[key], C = FEEDS[key];
+function feedHTML(key, { extra = [], head = "", form = "", foot = "" } = {}) {
+  const F = state.feeds[key] || (extra.length || head ? { items: [] } : null), C = FEEDS[key];
   if (!F) return "";
   const cat = state.feedCat[key] || "all";
   const today = isoDay(new Date());
-  const items = (Array.isArray(F.items) ? F.items : []).filter((x) => x && typeof x.title === "string" && safeUrl(x.url) && (!(x.end || x.date) || (x.end || x.date) >= today))
+  const items = [...(Array.isArray(F.items) ? F.items : []), ...extra].filter((x) => x && typeof x.title === "string" && (x.staff || safeUrl(x.url)) && (!(x.end || x.date) || (x.end || x.date) >= today))
     .sort((a, b) => (a.date || "9999").localeCompare(b.date || "9999"));
   const n = (c) => items.filter((x) => x.cat === c).length;
   const shown = items.filter((x) => cat === "all" || x.cat === cat);
-  const when = (x) => !x.date ? "Ongoing" : x.end && x.end !== x.date ? `${fmtDay(x.date)} – ${fmtDay(x.end)}` : fmtDay(x.date);
+  const when = (x) => !x.date ? (key === "enr" ? "Date to be confirmed" : "Ongoing") : x.end && x.end !== x.date ? `${fmtDay(x.date)} – ${fmtDay(x.end)}` : fmtDay(x.date);
   const cards = shown.map((x) => `<article class="opp"><div class="when">${esc(when(x))}</div>
-      <h3><a href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener">${esc(x.title)}</a></h3>
+      <h3>${safeUrl(x.url) ? `<a href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener">${esc(x.title)}</a>` : esc(x.title)}</h3>
       ${x.desc ? `<p>${esc(x.desc)}</p>` : ""}
-      <div class="meta">${[C.cats[x.cat], x.years, x.provider, x.where, x.cost].filter(Boolean).map((m) => `<span class="tag">${esc(m)}</span>`).join("")}${x.closes && x.closes >= today ? `<span class="closing">${key === "enr" ? "Entries close" : "Register by"} ${fmtDay(x.closes)}</span>` : ""}</div></article>`).join("");
+      <div class="meta">${[C.cats[x.cat], x.years, x.provider, x.where, x.cost].filter(Boolean).map((m) => `<span class="tag">${esc(m)}</span>`).join("")}${x.closes && x.closes >= today ? `<span class="closing">${key === "enr" ? "Entries close" : "Register by"} ${fmtDay(x.closes)}</span>` : ""}${x.staff && authorName(x) ? `<span>Added by ${esc(authorName(x))}</span>` : ""}${x.staff && canDelete(x) ? `<button class="btn ghost small" data-del="opps" data-id="${esc(x.id)}">Remove</button>` : ""}</div></article>`).join("");
   const checked = F.updated ? new Date(F.updated) : null;
-  return `<h2 class="subhead" id="${C.id}">${C.title}</h2>
+  return `<div class="panel-head" style="margin-top:8px"><h2 class="subhead" id="${C.id}" style="margin:0">${C.title}</h2>${head}</div>${form}
     <div class="filters" role="group" aria-label="Filter ${esc(C.title)}"><button class="chip" data-feedcat="${key}:all" aria-pressed="${cat === "all"}">All (${items.length})</button>${Object.entries(C.cats).filter(([k]) => n(k)).map(([k, v]) => `<button class="chip" data-feedcat="${key}:${k}" aria-pressed="${cat === k}">${v} (${n(k)})</button>`).join("")}</div>
     ${cards ? `<div class="feed">${cards}</div>` : `<div class="empty"><strong>Nothing listed right now</strong>The list is refreshed every day.</div>`}
-    <p class="feed-note">Found by a daily web search${checked && !isNaN(checked) ? `, last checked ${checked.getDate()} ${MONTHS[checked.getMonth()]} ${checked.getFullYear()}` : ""}. Check details with the provider before booking.</p>`;
+    ${foot}<p class="feed-note">${key === "enr" ? "Includes competitions added by staff. Others are f" : "F"}ound by a daily web search${checked && !isNaN(checked) ? `, last checked ${checked.getDate()} ${MONTHS[checked.getMonth()]} ${checked.getFullYear()}` : ""}. Check details with the provider before booking.</p>`;
 }
 function loadFeeds() {
   for (const [key, C] of Object.entries(FEEDS))
@@ -1085,7 +1076,9 @@ function enrFormHTML() {
 function renderEnrichment(d) {
   const posts = state.enr.slice().sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")) || b.createdAt - a.createdAt);
   const legacy = state.opps.filter((x) => x.kind === "Happening at St Peter's");
-  const opps = state.opps.filter((x) => x.kind !== "Happening at St Peter's").sort((a, b) => String(a.closes || "9999").localeCompare(String(b.closes || "9999")));
+  const SUBJ_CAT = { Biology: "biology", Chemistry: "chemistry", Physics: "physics", "Earth & space": "earth" };
+  const opps = state.opps.filter((x) => x.kind !== "Happening at St Peter's")
+    .map((x) => ({ ...x, staff: true, cat: SUBJ_CAT[x.subject] || "general", date: "", closes: x.closes || "" }));
   const drive = (state.drivePhotos || []).filter((x) => state.photoUrls[x.file]).sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")))
     .map((x) => ({ src: state.photoUrls[x.file], caption: x.album || "Science enrichment", sub: [x.sub, x.date ? fmtDay(x.date) : ""].filter(Boolean).join(" · ") }));
   const slides = [...posts.flatMap((p) => (Array.isArray(p.photos) ? p.photos : []).map((id) => ({ src: blobUrl(id), caption: p.title, sub: [p.subject, p.years, p.date ? fmtDay(p.date) : ""].filter(Boolean).join(" · ") }))).filter((x) => x.src).slice(0, 24), ...drive].slice(0, 48);
@@ -1115,20 +1108,13 @@ function renderEnrichment(d) {
   };
   return heroHTML(d) + `${storageNote()}
     <section style="margin-bottom:28px">${hero}</section>
-    ${state.feeds.enr ? `${feedHTML("enr")}<h2 class="subhead">At St Peter's</h2>` : ""}
-    <div class="two">
-    <section class="panel"><div class="panel-head"><h2>Happening now at St Peter's</h2>${state.forms.enrForm ? "" : `<button class="btn primary small" data-open="enrForm">+ Post an activity</button>`}</div>
+    ${feedHTML("enr", { extra: opps, head: state.forms.oppForm ? "" : `<button class="btn small" data-open="oppForm">+ Add competition</button>`, form: oppForm, foot: `<div class="label" style="margin:18px 0 6px">Department folders on Drive</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">${[["Science Fair", JUNIOR.scienceFair], ["Physics competitions", gFolder("1fPr6y-rAwN2D_U6fFfuoyTQmQULup160")], ["Chemistry competitions", gFolder("1mmNbRU-HFNVIs_m7gaVoUsZe7SoKMs7V")], ["Careers in Chemistry", gFolder("1K3c_p3sIEYK_JNbUGr0VAQII6JMqyWQq")]].map(([t, u]) => `<a class="btn small" href="${u}" target="_blank" rel="noopener">${t} ${svg("ext", "ext")}</a>`).join("")}</div>` })}
+    <section class="panel" style="margin-top:28px"><div class="panel-head"><h2>Happening now at St Peter's</h2>${state.forms.enrForm ? "" : `<button class="btn primary small" data-open="enrForm">+ Post an activity</button>`}</div>
       ${state.forms.enrForm ? enrFormHTML() : ""}
       ${posts.length ? `<div class="posts">${posts.map(postHTML).join("")}</div>` : `<div class="empty"><strong>No activities posted yet</strong>Share clubs, trips, science fair, competitions and student projects, with photos.</div>`}
       ${legacy.length ? `<div class="label" style="margin:16px 0 6px">Earlier listings</div>${listItems("opps", legacy, "")}` : ""}
-    </section>
-    <section class="panel"><div class="panel-head"><h2>Competitions added by staff</h2>${state.forms.oppForm ? "" : `<button class="btn small" data-open="oppForm">+ Add</button>`}</div>${oppForm}
-      ${opps.length ? `<div class="label" style="margin-bottom:6px">Added by staff</div>${listItems("opps", opps, "")}<div class="label" style="margin:16px 0 6px">Annual competitions</div>` : ""}
-      ${listItems(null, NZ_OPPS, "")}
-      <p class="label" style="margin-top:12px;text-transform:none;letter-spacing:0">Timings are typical. Check each organiser's site for this year's dates.</p>
-      <div class="label" style="margin:22px 0 6px">Department folders on Drive</div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">${[["Science Fair", JUNIOR.scienceFair], ["Physics competitions", gFolder("1fPr6y-rAwN2D_U6fFfuoyTQmQULup160")], ["Chemistry competitions", gFolder("1mmNbRU-HFNVIs_m7gaVoUsZe7SoKMs7V")], ["Careers in Chemistry", gFolder("1K3c_p3sIEYK_JNbUGr0VAQII6JMqyWQq")]].map(([t, u]) => `<a class="btn small" href="${u}" target="_blank" rel="noopener">${t} ${svg("ext", "ext")}</a>`).join("")}</div>
-    </section></div>`;
+    </section>`;
 }
 
 async function shrinkPhoto(file) {
@@ -1495,7 +1481,7 @@ function searchIndex() {
   out.push({ title: "Risk assessment site", sub: "Risk assessments for practicals", kind: "Practicals", sym: "Pr", cat: "subject", href: safeUrl(state.links.riskassess) || "#practicals", ext: !!safeUrl(state.links.riskassess), words: "risk assess assessment safety practical lab" });
   for (const x of state.prac) out.push({ title: x.title, sub: `Year ${x.year}${x.topic ? " · " + x.topic : ""}${x.desc ? " · " + x.desc : ""}`, kind: "Practical", sym: "Pr", cat: "subject", href: "#practicals", words: `practical experiment year ${x.year} y${x.year} unit ${x.unit || ""} ${x.subject || ""} ${x.equip || ""}` });
   for (const x of state.enr) out.push({ title: x.title, sub: x.desc || x.subject || "", kind: "Enrichment", sym: "En", cat: "school", href: "#enrichment", words: `${x.subject || ""} ${x.years || ""} enrichment activity photos` });
-  for (const x of [...state.opps, ...NZ_OPPS]) out.push({ title: x.title, sub: x.desc || x.subject || "", kind: "Enrichment", sym: "En", cat: "school", href: safeUrl(x.url) || "#enrichment", ext: !!safeUrl(x.url), words: `${x.subject || ""} ${x.years || ""} competition` });
+  for (const x of [...state.opps, ...((state.feeds.enr && state.feeds.enr.items) || [])]) out.push({ title: x.title, sub: x.desc || x.subject || "", kind: "Enrichment", sym: "En", cat: "school", href: safeUrl(x.url) || "#enrichment", ext: !!safeUrl(x.url), words: `${x.subject || ""} ${x.years || ""} competition` });
   return out;
 }
 const SYN = { assessment: "assessments test exam ncea", calendar: "dates term", sequence: "scheme plan unit", resources: "resource worksheet slides lesson", student: "website site", pgc: "appraisal growth cycle goals", retrieval: "quiz starter recall", planner: "planning", enrichment: "competition olympiad club" };
