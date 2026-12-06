@@ -556,7 +556,7 @@ const SUBJECT_TILES = [
   { key: "wayground", name: "Wayground", desc: "Online quizzes and assessments set on Wayground." },
 ];
 /* Top row: Junior has the student website and Wayground; senior subjects have Wayground. Everything else is under each year group or course. */
-const tilesFor = (d) => SUBJECT_TILES.filter((t) => (d.id === "junior" ? ["student", "wayground"] : ["wayground"]).includes(t.key));
+const tilesFor = (d) => SUBJECT_TILES.filter((t) => (d.id === "junior" ? ["student", "wayground"] : ["biology", "chemistry", "physics"].includes(d.id) ? ["wayground"] : []).includes(t.key));
 
 /* Destinations. n = keyboard shortcut, shown like an atomic number. */
 const DEST = [
@@ -1259,9 +1259,9 @@ function render() {
   if (r === "home") v.innerHTML = renderHome();
   else if (r === "feedback") v.innerHTML = renderFeedback();
   else if (r === "practicals") v.innerHTML = renderPracticals(d);
+  else if (r === "enrichment") v.innerHTML = renderEnrichment(d);
   else if (d.cat === "subject") v.innerHTML = renderSubject(d);
   else if (r === "pld") v.innerHTML = renderPLD(d);
-  else if (r === "enrichment") v.innerHTML = renderEnrichment(d);
   else if (r === "week") v.innerHTML = renderWeek(d);
   document.title = r === "home" ? "St Peter's Science Hub" : `${r === "feedback" ? "Unit feedback" : d.name} · St Peter's Science Hub`;
   for (const [id, val] of Object.entries(kept)) { const el = document.getElementById(id); if (el && "value" in el) el.value = val; }
