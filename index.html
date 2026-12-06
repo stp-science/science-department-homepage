@@ -570,17 +570,17 @@ const DEST = [
     blurb: "Senior Physics: Wayground, then assessments, outlines, calendars and resources for each course, and department documents." },
   { id: "practicals", n: "P", sym: "Pr", name: "Practicals", desc: "Risk assessments and practical ideas", cat: "subject", page: true,
     blurb: "The risk assessment site, the rules for ordering practicals, and a board where staff share practicals that worked for each year group." },
+  { id: "enrichment", n: "E", sym: "En", name: "Enrichment", desc: "Photos, what's on and competitions", cat: "subject", page: true,
+    blurb: "Photos and enrichment happening at St Peter's, and competitions staff can enter students in." },
   { id: "feedback", n: "F", sym: "Fb", name: "Unit feedback", desc: "Junior unit WWW / EBI", cat: "subject", page: true, noTile: true,
     blurb: "What went well and even better if, for each Learning Focus and assessment in every Junior Science unit." },
   { id: "pld", n: "5", sym: "Pd", name: "PLD", desc: "Our latest PLD and external courses", cat: "staff", page: true,
     blurb: "Resources from our most recent professional learning, plus PLD on offer from outside providers." },
   { id: "planner", n: "6", sym: "Pl", name: "Planner", desc: "Staff planning programme", cat: "staff", link: "planner" },
   { id: "pgc", n: "7", sym: "Pg", name: "PGC", desc: "Professional growth cycle", cat: "staff", link: "pgc" },
-  { id: "week", n: "8", sym: "Wk", name: "This week / Next week", desc: "What's on across school", cat: "school", page: true,
+  { id: "retrieval", n: "8", sym: "Rp", name: "Retrieval Practice", desc: "Build retrieval starters", cat: "staff", link: "retrieval" },
+  { id: "week", n: "9", sym: "Wk", name: "This week / Next week", desc: "What's on across school", cat: "school", page: true,
     blurb: "Everything on the St Peter's calendars, plus Science events added here. Use the arrows or Jump to for later weeks." },
-  { id: "retrieval", n: "9", sym: "Rp", name: "Retrieval Practice", desc: "Build retrieval starters", cat: "staff", link: "retrieval" },
-  { id: "enrichment", n: "0", sym: "En", name: "Enrichment", desc: "Photos, what's on and competitions", cat: "school", page: true,
-    blurb: "Photos and enrichment happening at St Peter's, and competitions staff can enter students in." },
 ];
 
 /* Curated external opportunities and PLD providers (static, real organisations). */
@@ -1471,7 +1471,7 @@ function searchIndex() {
   const today0 = isoDay(new Date());
   for (const ev of state.school) { if (ev.c === "terms" || (ev.e || ev.s) < today0) continue; const k = SCHOOL_CAL_KEYS.find((x) => x.id === ev.c); if (!k) continue;
     out.push({ title: ev.t, sub: `${fmtDay(ev.s)}${ev.tm ? " · " + ev.tm : ""}${ev.loc ? " · " + ev.loc : ""}`, kind: k.name + " calendar", sym: "Wk", cat: "school", href: "#week", week: weekOffsetOf(ev.s), words: "school calendar event" }); }
-  out.push({ title: "Science Fair folder", sub: "Science Fair resources on Drive", kind: "Enrichment", sym: "En", cat: "school", href: JUNIOR.scienceFair, ext: true, words: "science fair" });
+  out.push({ title: "Science Fair folder", sub: "Science Fair resources on Drive", kind: "Enrichment", sym: "En", cat: "subject", href: JUNIOR.scienceFair, ext: true, words: "science fair" });
   for (const n of state.notices) out.push({ title: n.title, sub: n.body || "Noticeboard", kind: "Notice", sym: "Nb", cat: "school", href: "#home", anchor: "noticeboard" });
   out.push({ title: "Unit feedback (WWW / EBI)", sub: "Junior Science feedback for each Learning Focus and assessment", kind: "Page", sym: "Fb", cat: "subject", href: "#feedback", words: "www ebi feedback review unit junior lf learning focus" });
   for (const f of state.fb) { const u = ALL_UNITS.find((x) => x.n === f.unit); out.push({ title: `Unit ${f.unit} ${u ? u.name : ""}: ${f.part}`, sub: [f.www && "WWW: " + f.www, f.ebi && "EBI: " + f.ebi].filter(Boolean).join(" · "), kind: "Feedback", sym: "Fb", cat: "subject", href: "#feedback", fbunit: f.unit, words: "feedback www ebi" }); }
@@ -1480,8 +1480,8 @@ function searchIndex() {
   for (const x of PLD_PROVIDERS) out.push({ title: x.title, sub: x.desc, kind: "PLD provider", sym: "Pd", cat: "staff", href: x.url, ext: true });
   out.push({ title: "Risk assessment site", sub: "Risk assessments for practicals", kind: "Practicals", sym: "Pr", cat: "subject", href: safeUrl(state.links.riskassess) || "#practicals", ext: !!safeUrl(state.links.riskassess), words: "risk assess assessment safety practical lab" });
   for (const x of state.prac) out.push({ title: x.title, sub: `Year ${x.year}${x.topic ? " · " + x.topic : ""}${x.desc ? " · " + x.desc : ""}`, kind: "Practical", sym: "Pr", cat: "subject", href: "#practicals", words: `practical experiment year ${x.year} y${x.year} unit ${x.unit || ""} ${x.subject || ""} ${x.equip || ""}` });
-  for (const x of state.enr) out.push({ title: x.title, sub: x.desc || x.subject || "", kind: "Enrichment", sym: "En", cat: "school", href: "#enrichment", words: `${x.subject || ""} ${x.years || ""} enrichment activity photos` });
-  for (const x of [...state.opps, ...((state.feeds.enr && state.feeds.enr.items) || [])]) out.push({ title: x.title, sub: x.desc || x.subject || "", kind: "Enrichment", sym: "En", cat: "school", href: safeUrl(x.url) || "#enrichment", ext: !!safeUrl(x.url), words: `${x.subject || ""} ${x.years || ""} competition` });
+  for (const x of state.enr) out.push({ title: x.title, sub: x.desc || x.subject || "", kind: "Enrichment", sym: "En", cat: "subject", href: "#enrichment", words: `${x.subject || ""} ${x.years || ""} enrichment activity photos` });
+  for (const x of [...state.opps, ...((state.feeds.enr && state.feeds.enr.items) || [])]) out.push({ title: x.title, sub: x.desc || x.subject || "", kind: "Enrichment", sym: "En", cat: "subject", href: safeUrl(x.url) || "#enrichment", ext: !!safeUrl(x.url), words: `${x.subject || ""} ${x.years || ""} competition` });
   return out;
 }
 const SYN = { assessment: "assessments test exam ncea", calendar: "dates term", sequence: "scheme plan unit", resources: "resource worksheet slides lesson", student: "website site", pgc: "appraisal growth cycle goals", retrieval: "quiz starter recall", planner: "planning", enrichment: "competition olympiad club" };
