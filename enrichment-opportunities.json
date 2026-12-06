@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-06T00:19:18+00:00",
+ "updated": "2026-12-06T01:01:42+00:00",
  "items": [
   {
    "cat": "programme",
@@ -126,6 +126,19 @@
    "closes": "",
    "url": "https://www.icasassessments.com/",
    "desc": "International school assessment in Science and other subjects, entered through schools; ICAS 2027 runs 2–27 August."
+  },
+  {
+   "cat": "competition",
+   "title": "NZ Chemistry Olympiad (NZChO)",
+   "provider": "NZ Chemistry Olympiad / University of Canterbury",
+   "years": "Year 12 and below",
+   "date": "",
+   "end": "",
+   "where": "Nationwide",
+   "cost": "$40 + fees (school cap $600)",
+   "closes": "",
+   "url": "https://www.canterbury.ac.nz/study/academic-study/science/science-outreach-for-schools/chemistry-olympiad",
+   "desc": "Test based on NCEA Level 2 Chemistry that selects the training group for the International Chemistry Olympiad; 2027 dates not yet posted."
   },
   {
    "cat": "competition",
