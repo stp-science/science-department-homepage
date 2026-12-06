@@ -240,6 +240,7 @@ a.card:hover { border-color: var(--scarlet); transform: translateY(-2px); }
 .item p { margin: 3px 0 6px; color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
 .item .meta { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: 13px; color: var(--muted); }
 .feed { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.nb-more { margin-top: 10px; }
 .opp { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 6px; align-content: start; }
 .opp h3 { font-size: 16px; line-height: 1.3; margin: 0; }
 .opp h3 a { color: inherit; text-decoration: none; }
@@ -785,7 +786,8 @@ function noticeboardHTML() {
       <div class="form-error" id="n-err" hidden></div>
       <div class="form-actions"><button type="button" class="btn ghost" data-cancel="notice">Cancel</button><button class="btn primary">Post notice</button></div>
     </form>` : "";
-  const items = list.length ? list.map((n) => {
+  const NB_MAX = 3, open = state.noticesOpen;
+  const items = list.length ? (open ? list : list.slice(0, NB_MAX)).map((n) => {
     const cat = NOTICE_CATS.find((c) => c.id === n.category) || NOTICE_CATS[0];
     const who = authorName(n);
     return `<article class="notice cat-${cat.id}"><span class="stripe"></span><div>
@@ -796,10 +798,11 @@ function noticeboardHTML() {
       ${canDelete(n) ? `<button class="btn ghost small" data-del="notices" data-id="${esc(n.id)}">Remove</button>` : ""}</div>
     </div></article>`;
   }).join("") : `<div class="empty"><strong>${f === "all" ? "No notices yet" : "Nothing in this category"}</strong>Post the first one with <b>Add notice</b>. Notices can remove themselves after a date you choose.</div>`;
+  const more = list.length > NB_MAX ? `<button class="btn small nb-more" data-nmore="1" aria-expanded="${!!open}">${open ? "Show fewer notices" : `Show all ${list.length} notices`}</button>` : "";
   return `<div class="panel-head"><h2 id="nb-h">Science noticeboard</h2>${state.forms.notice ? "" : `<button class="btn primary small" data-open="notice">+ Add notice</button>`}</div>
     ${storageNote()}${form}
     <div class="filters" role="group" aria-label="Filter notices">${[{ id: "all", name: "All" }, ...NOTICE_CATS].map((c) => `<button class="chip" data-nfilter="${c.id}" aria-pressed="${f === c.id}">${c.name}</button>`).join("")}</div>
-    ${items}`;
+    ${items}${more}`;
 }
 
 function weekRange(which) {
@@ -1301,11 +1304,12 @@ document.addEventListener("click", async (e) => {
   if (j) { document.getElementById(j.dataset.jump)?.scrollIntoView({ behavior: "smooth" }); return; }
   const fc = e.target.closest("[data-feedcat]");
   if (fc) { const [k, c] = fc.dataset.feedcat.split(":"); state.feedCat[k] = c; render(); return; }
-  const t = e.target.closest("[data-open],[data-cancel],[data-del],[data-nfilter],[data-week],[data-unset]");
+  const t = e.target.closest("[data-open],[data-cancel],[data-del],[data-nfilter],[data-nmore],[data-week],[data-unset]");
   if (!t) return;
   if (t.dataset.open) { state.forms[t.dataset.open] = true; render(); const f = $(`#${t.dataset.open === "notice" ? "noticeForm" : t.dataset.open === "event" ? "eventForm" : t.dataset.open} input`); f && f.focus(); if (t.dataset.open === "enrForm" || t.dataset.open === "pracForm") f && f.scrollIntoView({ block: "center", behavior: "smooth" }); }
   else if (t.dataset.cancel) { state.forms[t.dataset.cancel] = false; if (t.dataset.cancel === "enrForm") clearPending(); if (t.dataset.cancel === "pracForm") state.pracFormYear = ""; render(); }
-  else if (t.dataset.nfilter) { state.noticeFilter = t.dataset.nfilter; render(); }
+  else if (t.dataset.nfilter) { state.noticeFilter = t.dataset.nfilter; state.noticesOpen = false; render(); }
+  else if (t.dataset.nmore) { state.noticesOpen = !state.noticesOpen; render(); if (!state.noticesOpen) document.getElementById("nb-h")?.scrollIntoView({ block: "nearest" }); }
   else if (t.dataset.week) { state.weekOff = +t.dataset.week || 0; render(); }
   else if (t.dataset.del) {
     if (t.dataset.confirm !== "1") { t.dataset.confirm = "1"; t.textContent = "Confirm remove"; setTimeout(() => { if (t.isConnected) { t.dataset.confirm = ""; t.textContent = "Remove"; } }, 3000); return; }
