@@ -239,6 +239,14 @@ a.card:hover { border-color: var(--scarlet); transform: translateY(-2px); }
 .item h3 a:hover { text-decoration-color: var(--scarlet); }
 .item p { margin: 3px 0 6px; color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
 .item .meta { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: 13px; color: var(--muted); }
+.feed { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.opp { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 6px; align-content: start; }
+.opp h3 { font-size: 16px; line-height: 1.3; margin: 0; }
+.opp h3 a { color: inherit; text-decoration: none; }
+.opp h3 a:hover { text-decoration: underline; }
+.opp .when { font-weight: 700; color: var(--scarlet-ink); font-size: 14px; }
+.opp p { margin: 0; color: var(--muted); font-size: 14px; }
+.feed-note { color: var(--muted); font-size: 13px; margin: 8px 0 0; }
 .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; }
 @media (max-width: 860px) { .two { grid-template-columns: minmax(0, 1fr); } }
 .closing { font: 500 12px var(--font-mono); color: var(--scarlet-ink); }
@@ -620,7 +628,7 @@ const state = {
   db: null, user: null, me: null, canEdit: false, shared: false, ready: false,
   links: { ...DEFAULT_LINKS, ...lsGet("sp-links", {}) },
   notices: [], events: [], opps: [], pld: [], fb: [], enr: [], prac: [], pracYear: "all", pracUnit: "", pracFormYear: "", names: {}, assets: null, pendingFiles: [], pendingPreviews: [], enrStatus: "", fbYear: "all", fbUnit: "", fbPrefill: "",
-  noticeFilter: "all", weekOff: 0, editing: false, forms: {}, hidden: lsGet("sp-hidden", []), customising: false, staffOpen: false, fbMode: false, fbReady: false, pracRules: lsGet("sp-pracRules", ""), calMsg: "", photos: {}, myName: "", authError: "", staffList: [], school: [], schoolSync: 0, calOff: lsGet("sp-caloff", []),
+  noticeFilter: "all", weekOff: 0, editing: false, forms: {}, hidden: lsGet("sp-hidden", []), customising: false, staffOpen: false, fbMode: false, fbReady: false, pracRules: lsGet("sp-pracRules", ""), pldFeed: null, pldCat: "all", calMsg: "", photos: {}, myName: "", authError: "", staffList: [], school: [], schoolSync: 0, calOff: lsGet("sp-caloff", []),
 };
 
 /* Firebase back end for the GitHub-hosted copy (see SETUP.md). Paste the web app config from the
@@ -959,6 +967,29 @@ function genericForm(id, fields, submit) {
     <div class="form-actions"><button type="button" class="btn ghost" data-cancel="${id}">Cancel</button><button class="btn primary">${submit}</button></div></form>`;
 }
 
+function pldFeedHTML() {
+  const F = state.pldFeed;
+  if (!F) return "";
+  const today = isoDay(new Date());
+  const items = (Array.isArray(F.items) ? F.items : []).filter((x) => x && typeof x.title === "string" && safeUrl(x.url) && (!(x.end || x.date) || (x.end || x.date) >= today))
+    .sort((a, b) => (a.date || "9999").localeCompare(b.date || "9999"));
+  const cats = { teaching: "Teaching and learning", science: "Science" };
+  const n = (c) => items.filter((x) => x.cat === c).length;
+  const shown = items.filter((x) => state.pldCat === "all" || x.cat === state.pldCat);
+  const when = (x) => !x.date ? "Ongoing / self-paced" : x.end && x.end !== x.date ? `${fmtDay(x.date)} – ${fmtDay(x.end)}` : fmtDay(x.date);
+  const cards = shown.map((x) => `<article class="opp"><div class="when">${esc(when(x))}</div>
+      <h3><a href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener">${esc(x.title)}</a></h3>
+      ${x.desc ? `<p>${esc(x.desc)}</p>` : ""}
+      <div class="meta">${[cats[x.cat], x.provider, x.where, x.cost].filter(Boolean).map((m) => `<span class="tag">${esc(m)}</span>`).join("")}${x.closes && x.closes >= today ? `<span class="closing">Register by ${fmtDay(x.closes)}</span>` : ""}</div></article>`).join("");
+  const checked = F.updated ? new Date(F.updated) : null;
+  return `<h2 class="subhead" id="pld-nz">Upcoming PLD in New Zealand</h2>
+    <div class="filters" role="group" aria-label="Filter PLD"><button class="chip" data-pldcat="all" aria-pressed="${state.pldCat === "all"}">All (${items.length})</button>${Object.entries(cats).map(([k, v]) => `<button class="chip" data-pldcat="${k}" aria-pressed="${state.pldCat === k}">${v} (${n(k)})</button>`).join("")}</div>
+    ${cards ? `<div class="feed">${cards}</div>` : `<div class="empty"><strong>Nothing listed right now</strong>The list is refreshed every day.</div>`}
+    <p class="feed-note">Found by a daily web search${checked && !isNaN(checked) ? `, last checked ${checked.getDate()} ${MONTHS[checked.getMonth()]} ${checked.getFullYear()}` : ""}. Check details with the provider before booking.</p>`;
+}
+function loadPldFeed() {
+  fetch("pld-opportunities.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).then((d) => { if (d && Array.isArray(d.items)) { state.pldFeed = d; render(); } }).catch(() => {});
+}
 function renderPLD(d) {
   const mine = state.pld.slice().sort((a, b) => b.createdAt - a.createdAt);
   const internal = mine.filter((x) => x.kind !== "External course");
@@ -970,7 +1001,7 @@ function renderPLD(d) {
     { name: "when", label: "Date or term (optional)", ph: "e.g. Term 1 2027, 14 Feb" },
     { name: "desc", label: "Short description (optional)", area: true },
   ], "Add to PLD") : "";
-  return heroHTML(d) + `${storageNote()}<div class="two">
+  return heroHTML(d) + `${storageNote()}${pldFeedHTML()}<h2 class="subhead">Our PLD</h2><div class="two">
     <section class="panel"><div class="panel-head"><h2>From our latest PLD</h2>${state.forms.pldForm ? "" : `<button class="btn primary small" data-open="pldForm">+ Add resource</button>`}</div>${form}
       ${listItems(null, [{ ...PLD_2026.sessions[0], desc: "Most recent session. Slides and resources are in this folder.", when: "Latest · " + PLD_2026.sessions[0].when }], "")}
       ${internal.length ? `<div class="label" style="margin:16px 0 6px">Shared by staff</div>${listItems("pld", internal, "")}` : ""}
@@ -1226,6 +1257,8 @@ document.addEventListener("click", async (e) => {
   if (us) { if (confirm(`Remove ${us.dataset.unstaff} from the staff list? They will no longer be able to sign in.`)) { try { await state.db.doc("staff/" + us.dataset.unstaff).delete(); toast("Removed"); } catch { toast("Couldn't remove that."); } } return; }
   const j = e.target.closest("[data-jump]");
   if (j) { document.getElementById(j.dataset.jump)?.scrollIntoView({ behavior: "smooth" }); return; }
+  const pc = e.target.closest("[data-pldcat]");
+  if (pc) { state.pldCat = pc.dataset.pldcat; render(); return; }
   const t = e.target.closest("[data-open],[data-cancel],[data-del],[data-nfilter],[data-week],[data-unset]");
   if (!t) return;
   if (t.dataset.open) { state.forms[t.dataset.open] = true; render(); const f = $(`#${t.dataset.open === "notice" ? "noticeForm" : t.dataset.open === "event" ? "eventForm" : t.dataset.open} input`); f && f.focus(); if (t.dataset.open === "enrForm" || t.dataset.open === "pracForm") f && f.scrollIntoView({ block: "center", behavior: "smooth" }); }
@@ -1532,6 +1565,7 @@ async function connectFirebase() {
     for (const [key, path] of Object.entries(COLLECTIONS)) {
       unsubs.push(db.collection(path).onSnapshot((snap) => { state[key] = snap.docs.map((d) => ({ id: d.id, ...d.data() })); render(); }, () => {}));
     }
+    loadPldFeed();
     unsubs.push(db.doc("settings/pracRules").onSnapshot((d) => { state.pracRules = (d.exists && d.data().text) || ""; render(); }, () => {}));
     unsubs.push(db.collection("calendar").onSnapshot((snap) => setSchool(snap.docs.map((d) => d.data())), () => {}));
     if (admin) unsubs.push(db.collection("staff").onSnapshot((snap) => { state.staffList = snap.docs.map((d) => d.id).sort(); render(); }, () => {}));
@@ -1546,7 +1580,7 @@ render();
 
 (async function connect() {
   const fallback = () => { setSchool(lsGet("sp-schoolEvents", []));
-    state.ready = true; for (const k of Object.keys(COLLECTIONS)) state[k] = localList(k); render(); };
+    state.ready = true; for (const k of Object.keys(COLLECTIONS)) state[k] = localList(k); loadPldFeed(); render(); };
   if (!window.claude || typeof window.claude.use !== "function") return FIREBASE_CONFIG ? connectFirebase() : fallback();
   let db = null, user = null;
   try { [db, user, state.assets] = await Promise.all([window.claude.use("db"), window.claude.use("user"), window.claude.use("assets")]); } catch {}
