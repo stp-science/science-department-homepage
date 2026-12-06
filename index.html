@@ -997,11 +997,38 @@ function feedHTML(key) {
 function loadFeeds() {
   for (const [key, C] of Object.entries(FEEDS))
     fetch(C.file, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).then((d) => { if (d && Array.isArray(d.items)) { state.feeds[key] = d; render(); } }).catch(() => {});
-  fetch("drive-photos.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).then((d) => { if (d && Array.isArray(d.items)) { state.drivePhotos = d.items.filter((x) => x && /^[\w-]{20,}$/.test(x.id || "")); render(); } }).catch(() => {});
+  fetch("drive-photos.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).then((d) => { if (d && Array.isArray(d.items)) { state.drivePhotos = d.items.filter((x) => x && /^photos\/[0-9a-f]{20}\.bin$/.test(x.file || "")); decryptPhotos(); render(); } }).catch(() => {});
 }
-/* Drive photos are shown straight from Drive, so only people signed in to a school Google account that can open the folder see them.
-   If the browser blocks them (for example Safari blocking Google sign-in cookies), the carousel is replaced by a link to the folder. */
-document.addEventListener("error", (e) => { if (e.target && e.target.dataset && e.target.dataset.drive !== undefined && !state.drivePhotoFail) { state.drivePhotoFail = true; render(); } }, true);
+/* Enrichment photos from the Science Enrichment Drive folder are published encrypted (tools/encrypt_photos.py), because the
+   site's files are public. The AES key lives in Firestore settings/photoKey, which only signed-in staff can read. */
+state.photoUrls = {};
+async function decryptPhotos() {
+  if (decryptPhotos.busy || !state.photoKey || !state.drivePhotos || !window.crypto?.subtle) return;
+  decryptPhotos.busy = true;
+  try {
+    const raw = atob(state.photoKey.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((state.photoKey.length + 3) % 4));
+    const key = await crypto.subtle.importKey("raw", Uint8Array.from(raw, (c) => c.charCodeAt(0)), "AES-GCM", false, ["decrypt"]);
+    for (const x of state.drivePhotos) {
+      if (state.photoUrls[x.file]) continue;
+      try {
+        const buf = new Uint8Array(await (await fetch(x.file)).arrayBuffer());
+        const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: buf.slice(0, 12) }, key, buf.slice(12));
+        state.photoUrls[x.file] = URL.createObjectURL(new Blob([plain], { type: "image/jpeg" }));
+        clearTimeout(decryptPhotos.t); decryptPhotos.t = setTimeout(render, 200);
+      } catch { state.photoFail = true; }
+    }
+  } catch { state.photoFail = true; }
+  decryptPhotos.busy = false; render();
+}
+window.addEventListener("hashchange", () => savePhotoKeyFromLink());
+/* One-off setup: an admin opens the hub with #photokey=<key> and the key is saved for all staff. */
+async function savePhotoKeyFromLink() {
+  const m = location.hash.match(/photokey=([A-Za-z0-9_-]{43})/);
+  if (!m || !state.db || !state.canEdit) return;
+  history.replaceState(null, "", location.pathname + "#enrichment");
+  try { await state.db.doc("settings/photoKey").set({ key: m[1], updatedAt: Date.now(), by: state.me || "" }); toast("Photo key saved. Enrichment photos are now visible to staff."); }
+  catch { toast("Couldn't save the photo key. Only admins can do this."); }
+}
 function renderPLD(d) {
   const mine = state.pld.slice().sort((a, b) => b.createdAt - a.createdAt);
   const internal = mine.filter((x) => x.kind !== "External course");
@@ -1029,7 +1056,7 @@ const blobUrl = (id) => (state.fbMode ? (/^[\w-]{10,100}$/.test(String(id)) ? fb
 function carouselHTML(slides, { big = false, auto = false, label = "Photos" } = {}) {
   const n = slides.length;
   return `<div class="car ${big ? "big" : ""}" ${auto && n > 1 ? 'data-auto="1"' : ""} role="region" aria-roledescription="carousel" aria-label="${esc(label)}">
-    <div class="car-track" tabindex="0">${slides.map((sl, i) => `<figure class="car-slide" aria-label="${i + 1} of ${n}"><img src="${sl.src}"${sl.drive ? " data-drive" : ""} referrerpolicy="no-referrer" alt="${esc(sl.alt || sl.caption || "Enrichment photo")}" loading="${i ? "lazy" : "eager"}">${sl.caption ? `<figcaption><b>${esc(sl.caption)}</b>${sl.sub ? `<span>${esc(sl.sub)}</span>` : ""}</figcaption>` : ""}</figure>`).join("")}</div>
+    <div class="car-track" tabindex="0">${slides.map((sl, i) => `<figure class="car-slide" aria-label="${i + 1} of ${n}"><img src="${sl.src}" alt="${esc(sl.alt || sl.caption || "Enrichment photo")}" loading="${i ? "lazy" : "eager"}">${sl.caption ? `<figcaption><b>${esc(sl.caption)}</b>${sl.sub ? `<span>${esc(sl.sub)}</span>` : ""}</figcaption>` : ""}</figure>`).join("")}</div>
     ${n > 1 ? `<button class="car-btn prev" data-car="-1" aria-label="Previous photo">‹</button><button class="car-btn next" data-car="1" aria-label="Next photo">›</button>
     <div class="car-dots">${slides.map((_, i) => `<button data-car-dot="${i}" aria-label="Photo ${i + 1}" aria-current="${i === 0}"></button>`).join("")}</div>` : ""}
   </div>`;
@@ -1059,14 +1086,15 @@ function renderEnrichment(d) {
   const posts = state.enr.slice().sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")) || b.createdAt - a.createdAt);
   const legacy = state.opps.filter((x) => x.kind === "Happening at St Peter's");
   const opps = state.opps.filter((x) => x.kind !== "Happening at St Peter's").sort((a, b) => String(a.closes || "9999").localeCompare(String(b.closes || "9999")));
-  const drive = state.drivePhotoFail ? [] : (state.drivePhotos || []).slice().sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")))
-    .map((x) => ({ src: `https://drive.google.com/thumbnail?id=${encodeURIComponent(x.id)}&sz=w1600`, drive: true, caption: x.album || "Science enrichment", sub: [x.sub, x.date ? fmtDay(x.date) : ""].filter(Boolean).join(" · ") }));
+  const drive = (state.drivePhotos || []).filter((x) => state.photoUrls[x.file]).sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")))
+    .map((x) => ({ src: state.photoUrls[x.file], caption: x.album || "Science enrichment", sub: [x.sub, x.date ? fmtDay(x.date) : ""].filter(Boolean).join(" · ") }));
   const slides = [...posts.flatMap((p) => (Array.isArray(p.photos) ? p.photos : []).map((id) => ({ src: blobUrl(id), caption: p.title, sub: [p.subject, p.years, p.date ? fmtDay(p.date) : ""].filter(Boolean).join(" · ") }))).filter((x) => x.src).slice(0, 24), ...drive].slice(0, 48);
   const folderLink = `<a class="btn small" href="${ENR_PHOTO_FOLDER}" target="_blank" rel="noopener">Science Enrichment photos on Drive ${svg("ext", "ext")}</a>`;
-  const photoNote = state.drivePhotoFail && (state.drivePhotos || []).length ? `<p class="feed-note" style="margin-top:8px">Some photos from Drive couldn't be shown in this browser. Sign in to your school Google account, or open them on Drive. ${folderLink}</p>`
-    : (state.drivePhotos || []).length ? `<p class="feed-note" style="margin-top:8px">Includes photos from the Science Enrichment folder on Drive, refreshed weekly. ${folderLink}</p>` : "";
+  const waiting = (state.drivePhotos || []).length && !drive.length;
+  const photoNote = (state.drivePhotos || []).length ? `<p class="feed-note" style="margin-top:8px">Includes photos from the Science Enrichment folder on Drive, refreshed weekly. ${folderLink}</p>` : "";
   const hero = slides.length ? carouselHTML(slides, { big: true, auto: true, label: "Latest enrichment photos" }) + photoNote
-    : state.drivePhotoFail && (state.drivePhotos || []).length ? `<div class="car-empty">${svg("photo")}<strong>The enrichment photos couldn't be shown in this browser</strong><span>They're shown straight from Drive, so you need to be signed in to your school Google account. Some browsers, such as Safari, block this.</span>${folderLink}</div>`
+    : waiting && state.photoKey && !state.photoFail ? `<div class="car-empty">${svg("photo")}<strong>Loading photos…</strong></div>`
+    : waiting ? `<div class="car-empty">${svg("photo")}<strong>${state.photoKey ? "The enrichment photos couldn't be opened" : "Enrichment photos aren't switched on yet"}</strong><span>${state.photoKey ? "Try refreshing the page." : "An admin needs to open the photo set-up link once."}</span>${folderLink}</div>`
     : `<div class="car-empty">${svg("photo")}<strong>Photos from enrichment will appear here</strong><span>Post what your students are doing and add photos. The newest photos show here first.</span>${state.forms.enrForm ? "" : `<button class="btn primary small" data-open="enrForm">+ Post an activity</button>`}</div>`;
   const oppForm = state.forms.oppForm ? genericForm("oppForm", [
     { name: "title", label: "Title", req: true, ph: "e.g. NZ Junior Science Olympiad" },
@@ -1570,7 +1598,7 @@ async function connectFirebase() {
     if (e.target.closest("#signOut")) auth.signOut();
   });
   auth.onAuthStateChanged(async (u) => {
-    stop(); state.db = null; state.assets = null; state.me = null; state.canEdit = false; state.staffList = []; setSchool([]);
+    stop(); state.db = null; state.assets = null; state.me = null; state.canEdit = false; state.staffList = []; setSchool([]); state.photoKey = null; for (const u of Object.values(state.photoUrls)) URL.revokeObjectURL(u); state.photoUrls = {};
     for (const k of Object.keys(COLLECTIONS)) state[k] = [];
     $("#staffToggle").hidden = true; state.staffOpen = false;
     if (!u) { render(); authBox(); return; }
@@ -1591,6 +1619,8 @@ async function connectFirebase() {
       unsubs.push(db.collection(path).onSnapshot((snap) => { state[key] = snap.docs.map((d) => ({ id: d.id, ...d.data() })); render(); }, () => {}));
     }
     loadFeeds();
+    unsubs.push(db.doc("settings/photoKey").onSnapshot((d) => { const k = d.exists && d.data().key; if (typeof k === "string" && k !== state.photoKey) { state.photoKey = k; state.photoFail = false; decryptPhotos(); } }, () => {}));
+    savePhotoKeyFromLink();
     unsubs.push(db.doc("settings/pracRules").onSnapshot((d) => { state.pracRules = (d.exists && d.data().text) || ""; render(); }, () => {}));
     unsubs.push(db.collection("calendar").onSnapshot((snap) => setSchool(snap.docs.map((d) => d.data())), () => {}));
     if (admin) unsubs.push(db.collection("staff").onSnapshot((snap) => { state.staffList = snap.docs.map((d) => d.id).sort(); render(); }, () => {}));
