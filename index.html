@@ -529,9 +529,9 @@ const DEFAULT_LINKS = {
   "pgc": "",                    // PGC system (built by a staff member)
   "retrieval": "https://stp-science.github.io/retrieval-starter-builder/2027/", // Retrieval practice builder
   "junior.assessments": "", "junior.resources": JUNIOR.root, "junior.student": "https://stp-science.github.io/stp-junior-science-homepage/#home", "junior.calendar": "", "junior.sequence": JUNIOR.planning[0].url, "junior.wayground": "https://wayground.com/", "junior.selftest": "https://stp-science.github.io/retrieval-starter-builder/student/",
-  "biology.assessments": SENIOR.biology.assessments, "biology.resources": SENIOR.biology.root, "biology.calendar": "", "biology.sequence": SENIOR.biology.sequence, "biology.wayground": "https://wayground.com/", "biology.selftest": "https://stp-science.github.io/retrieval-starter-builder/student/",
-  "chemistry.assessments": SENIOR.chemistry.assessments, "chemistry.resources": SENIOR.chemistry.root, "chemistry.calendar": "", "chemistry.sequence": SENIOR.chemistry.sequence, "chemistry.wayground": "https://wayground.com/", "chemistry.selftest": "https://stp-science.github.io/retrieval-starter-builder/student/",
-  "physics.assessments": SENIOR.physics.assessments, "physics.resources": SENIOR.physics.root, "physics.calendar": "", "physics.sequence": SENIOR.physics.sequence, "physics.wayground": "https://wayground.com/", "physics.selftest": "https://stp-science.github.io/retrieval-starter-builder/student/",
+  "biology.assessments": SENIOR.biology.assessments, "biology.resources": SENIOR.biology.root, "biology.calendar": "", "biology.sequence": SENIOR.biology.sequence, "biology.wayground": "https://wayground.com/",
+  "chemistry.assessments": SENIOR.chemistry.assessments, "chemistry.resources": SENIOR.chemistry.root, "chemistry.calendar": "", "chemistry.sequence": SENIOR.chemistry.sequence, "chemistry.wayground": "https://wayground.com/",
+  "physics.assessments": SENIOR.physics.assessments, "physics.resources": SENIOR.physics.root, "physics.calendar": "", "physics.sequence": SENIOR.physics.sequence, "physics.wayground": "https://wayground.com/",
 };
 
 const ICONS = {
@@ -555,10 +555,10 @@ const SUBJECT_TILES = [
   { key: "calendar", name: "Calendar", desc: "Key dates, assessment weeks and trips for this course." },
   { key: "sequence", name: "Teaching sequence", desc: "Unit order, timings and learning outcomes for the year." },
   { key: "wayground", name: "Wayground", desc: "Online quizzes and assessments set on Wayground." },
-  { key: "selftest", name: "Student self-test", desc: "Retrieval practice questions with answers that students use for homework, Years 7–13." },
+  { key: "selftest", name: "Student self-test", desc: "Retrieval practice questions with answers that students use for homework." },
 ];
-/* Top row: Junior has the student website, Wayground and the student self-test; senior subjects have Wayground and the self-test. Everything else is under each year group or course. */
-const tilesFor = (d) => SUBJECT_TILES.filter((t) => (d.id === "junior" ? ["student", "wayground", "selftest"] : ["biology", "chemistry", "physics"].includes(d.id) ? ["wayground", "selftest"] : []).includes(t.key));
+/* Top row: Junior has the student website, Wayground and the student self-test; senior subjects have Wayground. Everything else is under each year group or course. */
+const tilesFor = (d) => SUBJECT_TILES.filter((t) => (d.id === "junior" ? ["student", "wayground", "selftest"] : ["biology", "chemistry", "physics"].includes(d.id) ? ["wayground"] : []).includes(t.key));
 
 /* Destinations. n = keyboard shortcut, shown like an atomic number. */
 const DEST = [
