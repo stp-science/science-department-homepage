@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-06T00:17:09+00:00",
+ "updated": "2026-12-06T12:39:35+00:00",
  "items": [
   {
    "cat": "science",
@@ -108,6 +108,18 @@
    "closes": "",
    "url": "https://core-ed.org/en_NZ/professional-learning/support-for-pcts-otts-and-their-mentors/#online",
    "desc": "Ministry-funded Zoom workshops: mentors 2 Apr and 10 Sep, provisional and overseas-trained teachers 5 Apr and 13 Sep 2027."
+  },
+  {
+   "cat": "teaching",
+   "title": "Network of Establishing Teachers Conference 2027",
+   "provider": "PPTA Te Wehengarua",
+   "date": "2027-04-12",
+   "end": "2027-04-13",
+   "where": "Wellington",
+   "cost": "Free for PPTA members",
+   "closes": "",
+   "url": "https://www.ppta.org.nz/events/network-of-establishing-teachers-conference-2027",
+   "desc": "Two-day conference for PPTA members in their first ten years of teaching, with keynotes, forums and professional and activism workshop streams."
   },
   {
    "cat": "teaching",
