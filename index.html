@@ -528,7 +528,7 @@ const DEFAULT_LINKS = {
   "riskassess": "https://www.riskassess.co.nz/",             // Risk assessment site                // Planner programme (built by a staff member)
   "pgc": "",                    // PGC system (built by a staff member)
   "retrieval": "https://stp-science.github.io/retrieval-starter-builder/2027/", // Retrieval practice builder
-  "junior.assessments": "", "junior.resources": JUNIOR.root, "junior.student": "", "junior.calendar": "", "junior.sequence": JUNIOR.planning[0].url, "junior.wayground": "https://wayground.com/",
+  "junior.assessments": "", "junior.resources": JUNIOR.root, "junior.student": "https://stp-science.github.io/stp-junior-science-homepage/#home", "junior.calendar": "", "junior.sequence": JUNIOR.planning[0].url, "junior.wayground": "https://wayground.com/",
   "biology.assessments": SENIOR.biology.assessments, "biology.resources": SENIOR.biology.root, "biology.calendar": "", "biology.sequence": SENIOR.biology.sequence, "biology.wayground": "https://wayground.com/",
   "chemistry.assessments": SENIOR.chemistry.assessments, "chemistry.resources": SENIOR.chemistry.root, "chemistry.calendar": "", "chemistry.sequence": SENIOR.chemistry.sequence, "chemistry.wayground": "https://wayground.com/",
   "physics.assessments": SENIOR.physics.assessments, "physics.resources": SENIOR.physics.root, "physics.calendar": "", "physics.sequence": SENIOR.physics.sequence, "physics.wayground": "https://wayground.com/",
@@ -1639,7 +1639,7 @@ render();
   }
   db.collection("schoolEvents").onSnapshot((snap) => { setSchool(snap.docs.map((d) => d.data())); }, () => {});
   db.doc("settings/links").onSnapshot((snap) => {
-    state.links = { ...DEFAULT_LINKS, ...(snap.exists ? snap.data() : {}) }; render();
+    state.links = { ...DEFAULT_LINKS, ...Object.fromEntries(Object.entries(snap.exists ? snap.data() : {}).filter(([, v]) => v)) }; /* a blank saved link never hides a default */ render();
   }, () => {});
 })();
 </script>
