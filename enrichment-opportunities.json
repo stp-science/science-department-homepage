@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-06T13:14:45+00:00",
+ "updated": "2026-12-07T13:15:27+00:00",
  "items": [
   {
    "cat": "biology",
@@ -27,6 +27,19 @@
    "desc": "For students already in the 2026/27 tutorial programme: this exam picks who attends the April camp and trials for the International Biology Olympiad."
   },
   {
+   "cat": "general",
+   "title": "Big Science Competition 2027",
+   "provider": "Australian Science Innovations",
+   "years": "Years 8–11 (NZ)",
+   "date": "2027-05-03",
+   "end": "2027-05-14",
+   "where": "Online",
+   "cost": "A$9.35 per student",
+   "closes": "",
+   "url": "https://www.asi.edu.au/programs/big-science-competition/",
+   "desc": "Online test the school registers students for and runs in class during a 3–14 May 2027 window; registrations open early 2027."
+  },
+  {
    "cat": "physics",
    "title": "International Young Physicists' Tournament 2027 / Team NZ selection",
    "provider": "NZ Young Physicists' Trust",
@@ -49,19 +62,6 @@
    "closes": "",
    "url": "https://www.icasassessments.com/",
    "desc": "International school assessment in Science and other subjects, entered through schools; ICAS 2027 runs 2–27 August."
-  },
-  {
-   "cat": "general",
-   "title": "Big Science Competition",
-   "provider": "Australian Science Innovations",
-   "years": "Years 7–12",
-   "date": "",
-   "end": "",
-   "where": "",
-   "cost": "",
-   "closes": "",
-   "url": "https://www.asi.edu.au/programs/big-science-competition/",
-   "desc": "Online science competition open to NZ schools, usually in May; the school registers students and runs it in class."
   },
   {
    "cat": "chemistry",
