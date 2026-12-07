@@ -116,7 +116,7 @@ main { padding-block: 28px 64px; }
 .el-desc { font-size: 13px; color: var(--muted); line-height: 1.35; margin-top: 2px; }
 .ext { width: 14px; height: 14px; }
 .gate { max-width: 460px; margin: 8vh auto; text-align: center; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 36px 28px; }
-.gate-shield { width: 56px; height: 66px; }
+.gate-shield { width: 88px; height: 91px; object-fit: contain; }
 .gate h1 { font: 700 28px/1.2 var(--font-display); margin: 14px 0 8px; }
 .gate p { color: var(--muted); margin: 0 0 18px; }
 .gate .gate-err { color: var(--urgent); font-weight: 600; }
@@ -663,7 +663,7 @@ const fbPhotos = {
 const gated = () => !!FIREBASE_CONFIG && !(window.claude && typeof window.claude.use === "function") && !state.me;
 function gateHTML() {
   return `<section class="gate" aria-labelledby="gate-h">
-    <svg class="gate-shield" viewBox="0 0 44 52" aria-hidden="true"><path d="M2 2h40v22c0 13-9 21-20 26C11 45 2 37 2 24z" fill="#cf082b"/><path d="M6 6h32v18c0 10-7 17-16 21C13 41 6 34 6 24z" fill="#fff"/><text x="22" y="30" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-weight="700" font-size="15" fill="#cf082b">SP</text></svg>
+    <img class="gate-shield" src="crest.webp" width="88" height="91" alt="St Peter's School crest">
     <h1 id="gate-h">St Peter's Science Staff Hub</h1>
     <p>For St Peter's Science staff only. Sign in with your school Google account to continue.</p>
     ${state.authError ? `<p class="gate-err" role="alert">${esc(state.authError)}</p>` : ""}
