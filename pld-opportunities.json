@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-06T12:39:35+00:00",
+ "updated": "2026-12-07T12:39:57+00:00",
  "items": [
   {
    "cat": "science",
@@ -132,6 +132,18 @@
    "closes": "",
    "url": "https://events.humanitix.com/ailearn-aotearoa-2027",
    "desc": "One-day in-person conference on AI in education for teachers and leaders, with Teaching and Leadership streams covering NCEA integrity, privacy and equity."
+  },
+  {
+   "cat": "teaching",
+   "title": "NZAI 2027 Assessment Conference – Assessment to Inform and Inspire",
+   "provider": "New Zealand Assessment Institute (NZAI)",
+   "date": "2027-04-21",
+   "end": "2027-04-22",
+   "where": "Auckland",
+   "cost": "$515 + GST (2 days); $275 + GST (1 day)",
+   "closes": "",
+   "url": "https://www.nzai.org.nz/events-seminars/",
+   "desc": "Two-day conference on assessment for learning, leadership, tools, policy change and reporting to whānau; early bird rates until 3 March 2027."
   },
   {
    "cat": "teaching",
