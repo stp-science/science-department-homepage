@@ -346,8 +346,8 @@ details.units li { display: grid; grid-template-columns: 1fr auto; align-items: 
 .editbar { background: #fbe0a8; color: #3a2a00; font-size: 14px; }
 .editbar .wrap { padding-block: 8px; display: flex; justify-content: space-between; gap: 12px; align-items: center; flex-wrap: wrap; }
 footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
-footer .wrap { padding-block: 20px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-.motto { font-family: var(--font-display); font-style: italic; }
+footer .wrap { padding-block: 20px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+footer .seal { width: 72px; height: 77px; object-fit: contain; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
@@ -394,7 +394,7 @@ footer .wrap { padding-block: 20px; display: flex; justify-content: space-betwee
 
 <main class="wrap" id="view"></main>
 
-<footer><div class="wrap"><span>St Peter's School · Science Faculty staff hub</span><span class="motto">Structa Saxo</span></div></footer>
+<footer><div class="wrap"><span>St Peter's School · Science Faculty staff hub</span><img class="seal" src="seal.webp" width="72" height="77" alt="St Peter's School: Built on a Rock, Structa Saxo, 1936"></div></footer>
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script>
