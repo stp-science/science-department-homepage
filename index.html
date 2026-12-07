@@ -521,16 +521,16 @@ const SENIOR = {
 const PLD_2026 = {
   folder: gFolder("1L53QaRmc2qRaCrWqpYLzBTNn-qCZnDGr"),
   sessions: [
-    { title: "Optional AI Website PLD", when: "13 Nov 2026", url: gFolder("1_tpJ0Je9Ag4oJyGwuq7CzJqW2lBAJUa1") },
-    { title: "Faculty Meeting", when: "5 Nov 2026", url: gFolder("1aM76fYI3gDzHz-WHtZVzTuKwEn3NQaOa") },
-    { title: "Faculty Meeting", when: "Fri 23 Oct 2026", url: gFolder("1NZy-4r4p1ArJjKvAfd_nwft4Qf00C7Tp") },
-    { title: "Faculty Meeting", when: "Mon 12 Oct 2026", url: gFolder("10RS-REVqbOWvd9D2W0zVpZQuB8PMYd9t") },
-    { title: "Faculty Meeting", when: "7 Sep 2026", url: gFolder("1HsXZdDpD8stRw9Az9DIijzCh60Dx3j9e") },
-    { title: "Faculty Meeting", when: "10 Aug 2026", url: gFolder("1k0A2-RLbB8ZRKKdg1GRXofKOboioOz09") },
-    { title: "Teacher Only Day", when: "20 Jul 2026", url: gFolder("1qsJi-3jhbCgmwVAhbZ04ivBu3gKBc03X") },
-    { title: "PD session", when: "1 May 2026", url: gFolder("1p8FKE8xgESMxM4q_RdhZcIo6VvHL8YHr") },
-    { title: "Teacher Only Day", when: "20 Apr 2026", url: gFolder("12lWSJXKvIhUlSAExkVoh-g6StSLD8JRl") },
-    { title: "Session 1: Show Me Boards", when: "Term 1 2026", url: gFolder("1OBSaY0-DE0GXyW5tjcFQiDmswqxRZz9p") },
+    { title: "Make a teaching website with AI", type: "Optional workshop", when: "13 Nov 2026", url: gFolder("1_tpJ0Je9Ag4oJyGwuq7CzJqW2lBAJUa1") },
+    { title: "Planning a lesson with AI, and the Year 7 science rewards trial", type: "Faculty meeting", when: "5 Nov 2026", url: gFolder("1aM76fYI3gDzHz-WHtZVzTuKwEn3NQaOa") },
+    { title: "Explicit teaching: explanations and modelling", type: "Faculty meeting", when: "Fri 23 Oct 2026", url: gFolder("1NZy-4r4p1ArJjKvAfd_nwft4Qf00C7Tp") },
+    { title: "An effective Learn phase: I do, We do, You do", type: "Faculty meeting", when: "Mon 12 Oct 2026", url: gFolder("10RS-REVqbOWvd9D2W0zVpZQuB8PMYd9t") },
+    { title: "Retrieval practice learning walks: Cycle 1 to Cycle 2", type: "Faculty meeting", when: "7 Sep 2026", url: gFolder("1HsXZdDpD8stRw9Az9DIijzCh60Dx3j9e") },
+    { title: "Do Now retrieval practice: from routine to impact", type: "Faculty meeting", when: "10 Aug 2026", url: gFolder("1k0A2-RLbB8ZRKKdg1GRXofKOboioOz09") },
+    { title: "Lifting the Lid (high expectations), planning with SOLAR and retrieval Do Nows", type: "Teacher only day", when: "20 Jul 2026", url: gFolder("1qsJi-3jhbCgmwVAhbZ04ivBu3gKBc03X") },
+    { title: "Getting students to think hard", type: "PD session", when: "1 May 2026", url: gFolder("1p8FKE8xgESMxM4q_RdhZcIo6VvHL8YHr") },
+    { title: "Mini whiteboards and how we know students are learning", type: "Teacher only day", when: "20 Apr 2026", url: gFolder("12lWSJXKvIhUlSAExkVoh-g6StSLD8JRl") },
+    { title: "Show Me Boards", type: "PD session 1", when: "9 Feb 2026", url: gFolder("1OBSaY0-DE0GXyW5tjcFQiDmswqxRZz9p") },
   ],
 };
 
@@ -1059,8 +1059,8 @@ function renderPLD(d) {
       ${x.desc ? `<p>${esc(x.desc)}</p>` : ""}
       <div class="meta">${del ? `<span class="tag">${esc(x.kind === "External course" ? "External course" : "Shared by staff")}</span>` : ""}${del && authorName(x) ? `<span>Added by ${esc(authorName(x))}</span>` : ""}${del && canDelete(x) ? `<button class="btn ghost small" data-del="pld" data-id="${esc(x.id)}">Remove</button>` : ""}</div></article>`; };
   const [latest, ...older] = PLD_2026.sessions;
-  const cards = [card({ ...latest, desc: "Most recent session. Slides and resources are in this folder." }, "Latest · " + latest.when),
-    ...mine.map((x) => card(x, x.when || "Shared by staff", true)), ...older.map((x) => card(x, x.when))].join("");
+  const cards = [card({ ...latest, desc: `${latest.type ? latest.type + ". " : ""}Most recent session: slides and resources are in this folder.` }, "Latest · " + latest.when),
+    ...mine.map((x) => card(x, x.when || "Shared by staff", true)), ...older.map((x) => card({ ...x, desc: x.type }, x.when))].join("");
   return heroHTML(d) + `${storageNote()}
     <div class="panel-head" style="margin-top:8px"><h2 class="subhead" id="our-pld" style="margin:0">Our PLD</h2>${state.forms.pldForm ? "" : `<button class="btn primary small" data-open="pldForm">+ Add resource</button>`}</div>${form}
     <div class="feed">${cards}</div>
@@ -1521,7 +1521,7 @@ function searchIndex() {
     }
     for (const x of S.docs) out.push({ title: x.title, sub: x.desc, kind: D.name, sym: D.sym, cat: "subject", href: x.url, ext: true, words: sid + " department" });
   }
-  for (const x of PLD_2026.sessions) out.push({ title: `${x.title} (${x.when})`, sub: "PLD 2026 folder", kind: "PLD", sym: "Pd", cat: "staff", href: x.url, ext: true, words: "pld pd professional learning 2026" });
+  for (const x of PLD_2026.sessions) out.push({ title: `${x.title} (${x.when})`, sub: x.type || "PLD 2026 folder", kind: "PLD", sym: "Pd", cat: "staff", href: x.url, ext: true, words: "pld pd professional learning 2026" });
   const today0 = isoDay(new Date());
   for (const ev of state.school) { if (ev.c === "terms" || (ev.e || ev.s) < today0) continue; const k = SCHOOL_CAL_KEYS.find((x) => x.id === ev.c); if (!k) continue;
     out.push({ title: ev.t, sub: `${fmtDay(ev.s)}${ev.tm ? " · " + ev.tm : ""}${ev.loc ? " · " + ev.loc : ""}`, kind: k.name + " calendar", sym: "Wk", cat: "school", href: "#week", week: weekOffsetOf(ev.s), words: "school calendar event" }); }
