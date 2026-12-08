@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-07T12:39:57+00:00",
+ "updated": "2026-12-08T12:38:48+00:00",
  "items": [
   {
    "cat": "science",
@@ -108,6 +108,18 @@
    "closes": "",
    "url": "https://core-ed.org/en_NZ/professional-learning/support-for-pcts-otts-and-their-mentors/#online",
    "desc": "Ministry-funded Zoom workshops: mentors 2 Apr and 10 Sep, provisional and overseas-trained teachers 5 Apr and 13 Sep 2027."
+  },
+  {
+   "cat": "teaching",
+   "title": "Risk Management for Teachers (EOTC)",
+   "provider": "Education Outdoors New Zealand (EONZ)",
+   "date": "2027-04-09",
+   "end": "2027-10-22",
+   "where": "Auckland, Wellington, Christchurch",
+   "cost": "$199 members; $299 non-members",
+   "closes": "",
+   "url": "https://eonz.org.nz/PLD-Event/Risk-Management-for-Teachers",
+   "desc": "One-day workshop on managing risk for off-site learning: Auckland 9 Apr, Wellington 30 Jul, Christchurch 22 Oct 2027."
   },
   {
    "cat": "teaching",
