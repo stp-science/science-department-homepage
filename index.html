@@ -549,6 +549,7 @@ const DEFAULT_LINKS = {
   "handbook": gFile("13brvklnKZPy1CAHdLmKdy8W6nua9a6rh"), // Science Faculty handbook: always the latest version in the Faculty Handbook folder
   "pgc": "https://script.google.com/a/macros/stpeters.school.nz/s/AKfycbxLu0OGiFF1xVtssFwOizG4saMF-rVQnvqUoZ3H4nWHrw4LRgNTzQhu00b4qqte3Sq7/exec",                    // PGC system (built by a staff member)
   "retrieval": "https://stp-science.github.io/retrieval-starter-builder/2027/", // Retrieval practice builder
+  "studentdata": "https://script.google.com/a/macros/stpeters.school.nz/s/AKfycbyGHEk2yekMcYDMxednPXK9ucS0u_9L75xIHJc3ktihDIUeWB0jFu7ZNIkMnrZOVy5Y9Q/exec", // Student data dashboard (built by a staff member)
   "junior.assessments": "", "junior.resources": JUNIOR.root, "junior.student": "https://stp-science.github.io/stp-junior-science-homepage/#home", "junior.calendar": "", "junior.sequence": JUNIOR.planning[0].url, "junior.wayground": "https://wayground.com/", "junior.selftest": "https://stp-science.github.io/retrieval-starter-builder/student/",
   "biology.assessments": SENIOR.biology.assessments, "biology.resources": SENIOR.biology.root, "biology.calendar": "", "biology.sequence": SENIOR.biology.sequence, "biology.wayground": "https://wayground.com/",
   "chemistry.assessments": SENIOR.chemistry.assessments, "chemistry.resources": SENIOR.chemistry.root, "chemistry.calendar": "", "chemistry.sequence": SENIOR.chemistry.sequence, "chemistry.wayground": "https://wayground.com/",
@@ -601,6 +602,7 @@ const DEST = [
     blurb: "Resources from our most recent professional learning, plus PLD on offer from outside providers." },
   { id: "planner", n: "6", sym: "Pl", name: "Planner", desc: "Staff planning programme", cat: "staff", link: "planner" },
   { id: "pgc", n: "7", sym: "Pg", name: "PGC", desc: "Professional growth cycle", cat: "staff", link: "pgc" },
+  { id: "studentdata", n: "D", sym: "Sd", name: "Student Data Dashboard", desc: "Student data and results", cat: "staff", link: "studentdata" },
   { id: "handbook", n: "H", sym: "Hb", name: "Faculty Handbook", desc: "Science Faculty handbook (latest)", cat: "staff", link: "handbook" },
   { id: "retrieval", n: "8", sym: "Rp", name: "Retrieval Practice Builder", desc: "Build retrieval starters", cat: "staff", link: "retrieval" },
   { id: "week", n: "9", sym: "Wk", name: "This week / Next week", desc: "What's on across school", cat: "school", page: true,
@@ -1543,7 +1545,7 @@ function searchIndex() {
   for (const x of [...state.opps, ...((state.feeds.enr && state.feeds.enr.items) || [])]) out.push({ title: x.title, sub: x.desc || x.subject || "", kind: "Enrichment", sym: "En", cat: "subject", href: safeUrl(x.url) || "#enrichment", ext: !!safeUrl(x.url), words: `${x.subject || ""} ${x.years || ""} competition` });
   return out;
 }
-const SYN = { assessment: "assessments test exam ncea", calendar: "dates term", sequence: "scheme plan unit", resources: "resource worksheet slides lesson", student: "website site", pgc: "appraisal growth cycle goals", retrieval: "quiz starter recall", selftest: "retrieval student homework revision quiz self test", planner: "planning", enrichment: "competition olympiad club" };
+const SYN = { assessment: "assessments test exam ncea", calendar: "dates term", sequence: "scheme plan unit", resources: "resource worksheet slides lesson", student: "website site", pgc: "appraisal growth cycle goals", studentdata: "results grades achievement tracking data", retrieval: "quiz starter recall", selftest: "retrieval student homework revision quiz self test", planner: "planning", enrichment: "competition olympiad club" };
 function search(q) {
   if (gated()) return [];
   const terms = q.toLowerCase().split(/\s+/).filter(Boolean); if (!terms.length) return [];
