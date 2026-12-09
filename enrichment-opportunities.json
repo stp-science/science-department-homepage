@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-07T13:15:27+00:00",
+ "updated": "2026-12-09T13:14:36+00:00",
  "items": [
   {
    "cat": "biology",
@@ -64,6 +64,19 @@
    "desc": "International school assessment in Science and other subjects, entered through schools; ICAS 2027 runs 2–27 August."
   },
   {
+   "cat": "general",
+   "title": "Kiwi Competitions – Science",
+   "provider": "University of Canterbury Centre for Assessment and Monitoring",
+   "years": "Years 5–10",
+   "date": "",
+   "end": "",
+   "where": "Online",
+   "cost": "$9.90 per student",
+   "closes": "",
+   "url": "https://www.canterbury.ac.nz/study/academic-study/education/centre-for-assessment-and-monitoring/kiwi-competitions",
+   "desc": "Online science paper; the school registers and enters students (2026 registrations closed mid-May). 2027 dates not yet posted."
+  },
+  {
    "cat": "chemistry",
    "title": "NZ Chemistry Olympiad (NZChO)",
    "provider": "NZ Chemistry Olympiad / University of Canterbury",
@@ -83,11 +96,11 @@
    "years": "Years 12–13",
    "date": "",
    "end": "",
-   "where": "",
+   "where": "Online",
    "cost": "",
    "closes": "",
-   "url": "https://www.auckland.ac.nz/en/engineering/about-the-faculty/engineering/engineering-science/new-zealand-engineering-science-competition.html",
-   "desc": "Team problem-solving day applying maths and physics to engineering problems, usually in August; schools enter teams."
+   "url": "https://www.auckland.ac.nz/en/engineering/about-the-faculty/engineering-science/new-zealand-engineering-science-competition/competition-details.html",
+   "desc": "Schools enter teams of 3–4 Year 12–13 students who solve an engineering problem online on one Saturday in August; 2027 date not yet posted."
   },
   {
    "cat": "physics",
@@ -140,6 +153,19 @@
    "closes": "",
    "url": "https://www.otago.ac.nz/sciences/engagement/outreach/senior-science-quiz",
    "desc": "Team quiz across biology, chemistry, physics and earth science; the school registers teams, usually closing in Term 2."
+  },
+  {
+   "cat": "general",
+   "title": "Samsung Solve for Tomorrow",
+   "provider": "Samsung NZ",
+   "years": "Years 7–13",
+   "date": "",
+   "end": "",
+   "where": "Nationwide",
+   "cost": "Free",
+   "closes": "",
+   "url": "https://www.samsung.com/nz/solvefortomorrow/",
+   "desc": "Teachers submit individual or team STEAM projects solving a community problem; 2026 entries ran May–September, 2027 dates not yet posted."
   },
   {
    "cat": "physics",
